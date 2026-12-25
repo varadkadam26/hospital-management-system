@@ -1,0 +1,14 @@
+# Hostinger / Apache Configuration for Hospital Management System
+
+DirectoryIndex index.php
+Options -Indexes
+
+# Block direct HTTP access to sensitive files and directories
+<FilesMatch "\.(sql|env|log|md)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|database|include)/ - [F,L]
+</IfModule>

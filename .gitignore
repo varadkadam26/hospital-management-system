@@ -1,0 +1,18 @@
+# Environment / local overrides
+.env
+*.local.php
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+error_log
+
+# IDE / Editors
+.vscode/
+.idea/
+*.swp
+*.swo
