@@ -1,210 +1,388 @@
-<?php require_once __DIR__ . '/include/security.php'; hms_start_session(); ?>
-<html>
-<head>
-	<title>HMS</title>
-	<link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
-<link rel="stylesheet" type="text/css" href="css/style1.css">
-<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-<!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"> -->
+<?php
+require_once __DIR__ . '/include/security.php';
+hms_start_session();
 
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+$pageTitle = 'Global Hospitals — Healthcare Management, Simplified';
+$activeNav = 'home';
+$showPublicFooter = true;
+$timedOut = isset($_GET['timeout']);
 
-<link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-<link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+require __DIR__ . '/include/layout_head.php';
+require __DIR__ . '/include/navbar.php';
+?>
 
-<style >
-     .form-control {
-    border-radius: 0.75rem;
-}
-</style>
+<main>
+  <?php if ($timedOut): ?>
+  <div class="hms-container" style="padding-top:20px;">
+    <div class="hms-alert hms-alert-warning" role="alert">
+      <i data-lucide="clock"></i>
+      <span>Your session expired due to inactivity. Please sign in again to continue.</span>
+    </div>
+  </div>
+  <?php endif; ?>
+
+  <!-- Hero Section -->
+  <section class="hms-hero">
+    <div class="hms-container hms-hero-grid">
+      <div>
+        <span class="hms-eyebrow">
+          <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+          Digital Healthcare Platform
+        </span>
+        <h1>Healthcare Management, Simplified.</h1>
+        <p class="hms-hero-lead">
+          Connecting patients, doctors and healthcare administrators through one seamless digital healthcare platform.
+        </p>
+        <div class="hms-hero-actions">
+          <a href="#patient-portal" class="hms-btn hms-btn-primary hms-btn-lg" data-jump-portal="patient">
+            <i data-lucide="user-plus"></i>
+            Register as Patient
+          </a>
+          <a href="index1.php" class="hms-btn hms-btn-outline hms-btn-lg">
+            <i data-lucide="log-in"></i>
+            Patient Login
+          </a>
+        </div>
+      </div>
+      <div class="hms-hero-media">
+        <img src="images/hero-healthcare.jpg" alt="Healthcare professionals reviewing patient records on a tablet in a modern hospital" loading="eager">
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Section (no fabricated statistics) -->
+  <section class="hms-trust" aria-label="Platform highlights">
+    <div class="hms-container hms-trust-grid">
+      <div class="hms-trust-item">
+        <span class="hms-trust-icon"><i data-lucide="heart-pulse"></i></span>
+        <span>Patient-focused healthcare</span>
+      </div>
+      <div class="hms-trust-item">
+        <span class="hms-trust-icon"><i data-lucide="calendar-check"></i></span>
+        <span>Simplified appointment management</span>
+      </div>
+      <div class="hms-trust-item">
+        <span class="hms-trust-icon"><i data-lucide="stethoscope"></i></span>
+        <span>Connected healthcare professionals</span>
+      </div>
+      <div class="hms-trust-item">
+        <span class="hms-trust-icon"><i data-lucide="lock"></i></span>
+        <span>Secure patient information</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="hms-section" id="features">
+    <div class="hms-container">
+      <div class="hms-section-head">
+        <h2>Everything needed to coordinate care</h2>
+        <p>Dedicated, role-based workspaces keep appointments, prescriptions, and hospital operations organized in one place.</p>
+      </div>
+      <div class="hms-grid-3">
+        <div class="hms-feature-card">
+          <div class="hms-feature-icon"><i data-lucide="calendar-plus"></i></div>
+          <h3>Online Appointment Booking</h3>
+          <p>Patients can choose a specialization, select an available doctor, view consultancy fees, and schedule visits effortlessly.</p>
+        </div>
+        <div class="hms-feature-card">
+          <div class="hms-feature-icon"><i data-lucide="user-cog"></i></div>
+          <h3>Doctor Management</h3>
+          <p>Administrators can add or remove doctors, manage specializations, and maintain up-to-date consultancy fee records.</p>
+        </div>
+        <div class="hms-feature-card">
+          <div class="hms-feature-icon"><i data-lucide="folder-heart"></i></div>
+          <h3>Patient Records</h3>
+          <p>Keep patient registrations, contact details, and consultation histories cleanly structured and easy to look up.</p>
+        </div>
+        <div class="hms-feature-card">
+          <div class="hms-feature-icon"><i data-lucide="file-text"></i></div>
+          <h3>Digital Prescriptions</h3>
+          <p>Doctors record diagnosis, allergies, and prescriptions directly after consultations, with downloadable PDF bills.</p>
+        </div>
+        <div class="hms-feature-card">
+          <div class="hms-feature-icon"><i data-lucide="clock"></i></div>
+          <h3>Appointment Tracking</h3>
+          <p>Clear appointment statuses let patients, doctors, and administrators see active and cancelled visits at a glance.</p>
+        </div>
+        <div class="hms-feature-card">
+          <div class="hms-feature-icon"><i data-lucide="layout-dashboard"></i></div>
+          <h3>Hospital Administration</h3>
+          <p>Centralized administrative dashboard for overseeing appointments, reviewing patient inquiries, and searching records.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="hms-section hms-section-alt" id="how-it-works">
+    <div class="hms-container">
+      <div class="hms-section-head">
+        <h2>How it works</h2>
+        <p>From registration to accessing your digital prescription in five straightforward steps.</p>
+      </div>
+      <div class="hms-steps">
+        <div class="hms-step">
+          <span class="hms-step-num">1</span>
+          <h4>Register as a patient</h4>
+          <p>Create your account using the Patient Portal below.</p>
+        </div>
+        <div class="hms-step">
+          <span class="hms-step-num">2</span>
+          <h4>Access your dashboard</h4>
+          <p>Sign in securely to view appointments and records.</p>
+        </div>
+        <div class="hms-step">
+          <span class="hms-step-num">3</span>
+          <h4>Book an appointment</h4>
+          <p>Select specialization, doctor, date, and preferred time.</p>
+        </div>
+        <div class="hms-step">
+          <span class="hms-step-num">4</span>
+          <h4>Consult your doctor</h4>
+          <p>Meet your assigned physician at the scheduled slot.</p>
+        </div>
+        <div class="hms-step">
+          <span class="hms-step-num">5</span>
+          <h4>Access prescriptions</h4>
+          <p>View prescriptions and download your PDF bill anytime.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portal Access Section -->
+  <section class="hms-section" id="patient-portal">
+    <div id="doctor-portal"></div>
+    <div id="admin-portal"></div>
+    <div class="hms-container">
+      <div class="hms-section-head">
+        <h2>Access your portal</h2>
+        <p>Select your role to register as a new patient or sign in to your workspace.</p>
+      </div>
+
+      <div style="text-align:center;">
+        <div class="hms-portal-tabs" role="tablist" aria-label="Portal selection">
+          <button type="button" class="hms-portal-tab active" role="tab" aria-selected="true" data-portal-tab="patient">
+            <i data-lucide="user"></i>
+            Patient Portal
+          </button>
+          <button type="button" class="hms-portal-tab" role="tab" aria-selected="false" data-portal-tab="doctor">
+            <i data-lucide="stethoscope"></i>
+            Doctor Portal
+          </button>
+          <button type="button" class="hms-portal-tab" role="tab" aria-selected="false" data-portal-tab="admin">
+            <i data-lucide="shield"></i>
+            Admin Portal
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Registration Panel -->
+      <div class="hms-portal-panel active" data-portal-panel="patient" role="tabpanel">
+        <div class="hms-auth-shell">
+          <aside class="hms-auth-aside">
+            <div>
+              <h3>Patient Portal</h3>
+              <p>Create your patient account to book appointments, track visit status, and view prescriptions online.</p>
+              <ul class="hms-auth-list">
+                <li><i data-lucide="check-circle-2"></i> Book appointments with live fee lookup</li>
+                <li><i data-lucide="check-circle-2"></i> Track &amp; cancel upcoming visits</li>
+                <li><i data-lucide="check-circle-2"></i> View prescriptions &amp; PDF bills</li>
+              </ul>
+            </div>
+            <div style="margin-top:28px;">
+              <p style="margin-bottom:10px;font-size:13px;">Already have an account?</p>
+              <a href="index1.php" class="hms-btn hms-btn-secondary hms-btn-block">
+                <i data-lucide="log-in"></i>
+                Sign in as Patient
+              </a>
+            </div>
+          </aside>
+          <div class="hms-auth-body">
+            <h3 style="margin-bottom:4px;">Register as a Patient</h3>
+            <p style="font-size:13.5px;margin-bottom:22px;">Complete the form below to create your account.</p>
+
+            <form method="post" action="func2.php" data-hms-form onsubmit="return checkPatientForm();">
+              <?php echo hms_csrf_field(); ?>
+              <div class="hms-form-row">
+                <div class="hms-form-group">
+                  <label class="hms-label" for="reg-fname">First Name <span class="hms-required">*</span></label>
+                  <input id="reg-fname" type="text" class="hms-input" name="fname" placeholder="Enter first name" required>
+                </div>
+                <div class="hms-form-group">
+                  <label class="hms-label" for="reg-lname">Last Name <span class="hms-required">*</span></label>
+                  <input id="reg-lname" type="text" class="hms-input" name="lname" placeholder="Enter last name" required>
+                </div>
+              </div>
+
+              <div class="hms-form-row">
+                <div class="hms-form-group">
+                  <label class="hms-label" for="reg-email">Email Address <span class="hms-required">*</span></label>
+                  <input id="reg-email" type="email" class="hms-input" name="email" placeholder="you@example.com" required>
+                </div>
+                <div class="hms-form-group">
+                  <label class="hms-label" for="reg-contact">Phone Number <span class="hms-required">*</span></label>
+                  <input id="reg-contact" type="tel" class="hms-input" name="contact" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+                </div>
+              </div>
+
+              <div class="hms-form-row">
+                <div class="hms-form-group">
+                  <label class="hms-label" for="password">Password <span class="hms-required">*</span></label>
+                  <div class="hms-input-wrap">
+                    <input id="password" type="password" class="hms-input" name="password" minlength="6" placeholder="Min. 6 characters" onkeyup="checkPwMatch();" required>
+                    <button type="button" class="hms-pw-toggle" data-pw-toggle="password" aria-label="Show password">
+                      <i data-lucide="eye"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="hms-form-group">
+                  <label class="hms-label" for="cpassword">Confirm Password <span class="hms-required">*</span></label>
+                  <div class="hms-input-wrap">
+                    <input id="cpassword" type="password" class="hms-input" name="cpassword" minlength="6" placeholder="Re-enter password" onkeyup="checkPwMatch();" required>
+                    <button type="button" class="hms-pw-toggle" data-pw-toggle="cpassword" aria-label="Show password">
+                      <i data-lucide="eye"></i>
+                    </button>
+                  </div>
+                  <span id="message" class="hms-help" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <div class="hms-form-group">
+                <span class="hms-label">Gender <span class="hms-required">*</span></span>
+                <div class="hms-radio-group">
+                  <label class="hms-radio"><input type="radio" name="gender" value="Male" checked> Male</label>
+                  <label class="hms-radio"><input type="radio" name="gender" value="Female"> Female</label>
+                </div>
+              </div>
+
+              <button type="submit" name="patsub1" class="hms-btn hms-btn-primary hms-btn-lg hms-btn-block">
+                <i data-lucide="user-plus"></i>
+                Create Patient Account
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor Login Panel -->
+      <div class="hms-portal-panel" data-portal-panel="doctor" role="tabpanel">
+        <div class="hms-auth-shell">
+          <aside class="hms-auth-aside">
+            <div>
+              <h3>Doctor Portal</h3>
+              <p>Secure clinical workspace for viewing assigned appointments, searching patients, and issuing prescriptions.</p>
+              <ul class="hms-auth-list">
+                <li><i data-lucide="check-circle-2"></i> View assigned patient appointments</li>
+                <li><i data-lucide="check-circle-2"></i> Manage appointment cancellations</li>
+                <li><i data-lucide="check-circle-2"></i> Issue digital prescriptions</li>
+              </ul>
+            </div>
+            <p style="font-size:12.5px;margin:28px 0 0;opacity:0.7;">Credentials are issued by your hospital administrator.</p>
+          </aside>
+          <div class="hms-auth-body">
+            <h3 style="margin-bottom:4px;">Sign in as Doctor</h3>
+            <p style="font-size:13.5px;margin-bottom:22px;">Enter your doctor username and password to access your workspace.</p>
+
+            <form method="post" action="func1.php" data-hms-form>
+              <?php echo hms_csrf_field(); ?>
+              <div class="hms-form-group">
+                <label class="hms-label" for="doc-user">Doctor Username <span class="hms-required">*</span></label>
+                <input id="doc-user" type="text" class="hms-input" name="username3" placeholder="Enter your username" required autocomplete="username">
+              </div>
+              <div class="hms-form-group">
+                <label class="hms-label" for="doc-pass">Password <span class="hms-required">*</span></label>
+                <div class="hms-input-wrap">
+                  <input id="doc-pass" type="password" class="hms-input" name="password3" placeholder="Enter your password" required autocomplete="current-password">
+                  <button type="button" class="hms-pw-toggle" data-pw-toggle="doc-pass" aria-label="Show password">
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" name="docsub1" class="hms-btn hms-btn-secondary hms-btn-lg hms-btn-block">
+                <i data-lucide="log-in"></i>
+                Sign in to Doctor Portal
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Login Panel -->
+      <div class="hms-portal-panel" data-portal-panel="admin" role="tabpanel">
+        <div class="hms-auth-shell">
+          <aside class="hms-auth-aside">
+            <div>
+              <h3>Admin Portal</h3>
+              <p>Administrative console for managing doctors, reviewing appointments, patient records, and incoming inquiries.</p>
+              <ul class="hms-auth-list">
+                <li><i data-lucide="check-circle-2"></i> Add or remove doctor accounts</li>
+                <li><i data-lucide="check-circle-2"></i> Monitor appointments &amp; prescriptions</li>
+                <li><i data-lucide="check-circle-2"></i> Review contact form inquiries</li>
+              </ul>
+            </div>
+            <p style="font-size:12.5px;margin:28px 0 0;opacity:0.7;">Authorized hospital administrators only.</p>
+          </aside>
+          <div class="hms-auth-body">
+            <h3 style="margin-bottom:4px;">Secure Admin Login</h3>
+            <p style="font-size:13.5px;margin-bottom:22px;">Enter your administrator credentials to continue.</p>
+
+            <form method="post" action="func3.php" data-hms-form>
+              <?php echo hms_csrf_field(); ?>
+              <div class="hms-form-group">
+                <label class="hms-label" for="adm-user">Administrator Username <span class="hms-required">*</span></label>
+                <input id="adm-user" type="text" class="hms-input" name="username1" placeholder="Enter admin username" required autocomplete="username">
+              </div>
+              <div class="hms-form-group">
+                <label class="hms-label" for="adm-pass">Password <span class="hms-required">*</span></label>
+                <div class="hms-input-wrap">
+                  <input id="adm-pass" type="password" class="hms-input" name="password2" placeholder="Enter admin password" required autocomplete="current-password">
+                  <button type="button" class="hms-pw-toggle" data-pw-toggle="adm-pass" aria-label="Show password">
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" name="adsub" class="hms-btn hms-btn-primary hms-btn-lg hms-btn-block">
+                <i data-lucide="shield-check"></i>
+                Sign in to Admin Portal
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
 <script>
-    var check = function() {
-  if (document.getElementById('password').value ==
-    document.getElementById('cpassword').value) {
-    document.getElementById('message').style.color = '#5dd05d';
-    document.getElementById('message').innerHTML = 'Matched';
+function checkPwMatch() {
+  var p1 = document.getElementById('password').value;
+  var p2 = document.getElementById('cpassword').value;
+  var msg = document.getElementById('message');
+  if (!p2) { msg.textContent = ''; msg.className = 'hms-help'; return; }
+  if (p1 === p2) {
+    msg.textContent = 'Passwords match';
+    msg.className = 'hms-help ok';
   } else {
-    document.getElementById('message').style.color = '#f55252';
-    document.getElementById('message').innerHTML = 'Not Matching';
+    msg.textContent = 'Passwords do not match';
+    msg.className = 'hms-help err';
   }
 }
 
-function alphaOnly(event) {
-  var key = event.keyCode;
-  return ((key >= 65 && key <= 90) || key == 8 || key == 32);
-};
-
-function checklen()
-{
-    var pass1 = document.getElementById("password");  
-    if(pass1.value.length<6){  
-        alert("Password must be at least 6 characters long. Try again!");  
-        return false;  
-  }  
+function checkPatientForm() {
+  var p1 = document.getElementById('password').value;
+  var p2 = document.getElementById('cpassword').value;
+  if (p1.length < 6) {
+    alert('Password must be at least 6 characters long.');
+    return false;
+  }
+  if (p1 !== p2) {
+    alert('Passwords do not match. Please try again.');
+    return false;
+  }
+  return true;
 }
-
 </script>
 
-</head>
-
-<!------ Include the above in your HEAD tag ---------->
-<body>
-<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav" >
-    <div class="container">
-
-      <a class="navbar-brand js-scroll-trigger" href="#" style="margin-top: 10px;margin-left:-65px;font-family: 'IBM Plex Sans', sans-serif;"><h4><i class="fa fa-user-plus" aria-hidden="true"></i>&nbsp GLOBAL HOSPITALS</h4></a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarResponsive">
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="index.php" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>HOME</h6></a>
-          </li>
-  
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="services.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>ABOUT US</h6></a>
-          </li>
-
-          <li class="nav-item">
-            <a class="nav-link js-scroll-trigger" href="contact.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>CONTACT</h6></a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-	
-
-<div class="container register" style="font-family: 'IBM Plex Sans', sans-serif;">
-                <div class="row">
-                    <div class="col-md-3 register-left" style="margin-top: 10%;right: 5%">
-                        <h3>Welcome</h3>
-                       
-                    </div>
-                    <div class="col-md-9 register-right" style="margin-top: 40px;left: 80px;">
-                        <ul class="nav nav-tabs nav-justified" id="myTab" role="tablist" style="width: 40%;">
-                            <li class="nav-item">
-                                <a class="nav-link active" id="home-tab" data-toggle="tab" href="#home" role="tab" aria-controls="home" aria-selected="true">Patient</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" id="profile-tab" data-toggle="tab" href="#profile" role="tab" aria-controls="profile" aria-selected="false">Doctor</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" id="profile-tab" data-toggle="tab" href="#admin" role="tab" aria-controls="admin" aria-selected="false">Receptionist</a>
-                            </li>
-                        </ul>
-                        <div class="tab-content" id="myTabContent">
-                            <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
-                                <h3 class="register-heading">Register as Patient</h3>
-                                <form method="post" action="func2.php">
-<?php echo hms_csrf_field(); ?>
-                                <div class="row register-form">
-                                    
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control"  placeholder="First Name *" name="fname"  onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="email" class="form-control" placeholder="Your Email *" name="email"  />
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" class="form-control" placeholder="Password *" id="password" name="password" onkeyup='check();' required/>
-                                        </div>
-                                        
-                                        <div class="form-group">
-                                            <div class="maxl">
-                                                <label class="radio inline"> 
-                                                    <input type="radio" name="gender" value="Male" checked>
-                                                    <span> Male </span> 
-                                                </label>
-                                                <label class="radio inline"> 
-                                                    <input type="radio" name="gender" value="Female">
-                                                    <span>Female </span> 
-                                                </label>
-                                            </div>
-                                            <a href="index1.php">Already have an account?</a>
-                                        </div>
-                                    </div>
-                                
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" placeholder="Last Name *" name="lname" onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                        
-                                        <div class="form-group">
-                                            <input type="tel" minlength="10" maxlength="10" name="contact" class="form-control" placeholder="Your Phone *"  />
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" class="form-control"  id="cpassword" placeholder="Confirm Password *" name="cpassword"  onkeyup='check();' required/><span id='message'></span>
-                                        </div>
-                                        <input type="submit" class="btnRegister" name="patsub1" onclick="return checklen();" value="Register"/>
-                                    </div>
-
-                                </div>
-                            </form>
-                            </div>
-
-                            
-                            <div class="tab-pane fade show" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                                <h3  class="register-heading">Login as Doctor</h3>
-                                <form method="post" action="func1.php">
-<?php echo hms_csrf_field(); ?>
-                                <div class="row register-form">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" placeholder="User Name *" name="username3" onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="password" class="form-control" placeholder="Password *" name="password3" required/>
-                                        </div>
-                                        
-                                        <input type="submit" class="btnRegister" name="docsub1" value="Login"/>
-                                    </div>
-                                </div>
-                            </form>
-                            </div>
-
-
-                            <div class="tab-pane fade show" id="admin" role="tabpanel" aria-labelledby="profile-tab">
-                                <h3  class="register-heading">Login as Admin</h3>
-                                <form method="post" action="func3.php">
-<?php echo hms_csrf_field(); ?>
-                                <div class="row register-form">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" placeholder="User Name *" name="username1" onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                        
-
-
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="password" class="form-control" placeholder="Password *" name="password2" required/>
-                                        </div>
-                                        
-                                        <input type="submit" class="btnRegister" name="adsub" value="Login"/>
-                                    </div>
-                                </div>
-                            </form>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-            </div>
-    </body>
-
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-    </html>
-
-  
+<?php require __DIR__ . '/include/layout_footer.php'; ?>

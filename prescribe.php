@@ -1,164 +1,154 @@
 <?php
 include('func1.php');
 hms_require_role('doctor');
-?>
-<!DOCTYPE html>
-<?php
-$pid='';
-$ID='';
-$appdate='';
-$apptime='';
+
+$pid = '';
+$ID = '';
+$appdate = '';
+$apptime = '';
 $fname = '';
-$lname= '';
-$doctor = $_SESSION['dname'];
-if(isset($_GET['pid']) && isset($_GET['ID']) && ($_GET['appdate']) && isset($_GET['apptime']) && isset($_GET['fname']) && isset($_GET['lname'])) {
-$pid = $_GET['pid'];
-  $ID = $_GET['ID'];
-  $fname = $_GET['fname'];
-  $lname = $_GET['lname'];
-  $appdate = $_GET['appdate'];
-  $apptime = $_GET['apptime'];
+$lname = '';
+$doctor = (string)$_SESSION['dname'];
+$flashMsg = '';
+$flashType = '';
+
+if (isset($_GET['pid'], $_GET['ID'], $_GET['appdate'], $_GET['apptime'], $_GET['fname'], $_GET['lname'])) {
+    $pid     = (string)$_GET['pid'];
+    $ID      = (string)$_GET['ID'];
+    $fname   = (string)$_GET['fname'];
+    $lname   = (string)$_GET['lname'];
+    $appdate = (string)$_GET['appdate'];
+    $apptime = (string)$_GET['apptime'];
 }
 
+if (isset($_POST['prescribe'], $_POST['pid'], $_POST['ID'], $_POST['appdate'], $_POST['apptime'], $_POST['lname'], $_POST['fname'])) {
+    $appdate      = trim((string)$_POST['appdate']);
+    $apptime      = trim((string)$_POST['apptime']);
+    $disease      = trim((string)($_POST['disease'] ?? ''));
+    $allergy      = trim((string)($_POST['allergy'] ?? ''));
+    $fname        = trim((string)$_POST['fname']);
+    $lname        = trim((string)$_POST['lname']);
+    $pid          = (string)$_POST['pid'];
+    $ID           = (string)$_POST['ID'];
+    $prescription = trim((string)($_POST['prescription'] ?? ''));
 
-
-if(isset($_POST['prescribe']) && isset($_POST['pid']) && isset($_POST['ID']) && isset($_POST['appdate']) && isset($_POST['apptime']) && isset($_POST['lname']) && isset($_POST['fname'])){
-  $appdate = $_POST['appdate'];
-  $apptime = $_POST['apptime'];
-  $disease = $_POST['disease'];
-  $allergy = $_POST['allergy'];
-  $fname = $_POST['fname'];
-  $lname = $_POST['lname'];
-  $pid = $_POST['pid'];
-  $ID = $_POST['ID'];
-  $prescription = $_POST['prescription'];
-  
-  $stmt = mysqli_prepare($con, "INSERT INTO prestb (doctor, pid, ID, fname, lname, appdate, apptime, disease, allergy, prescription) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $query = false;
-    if ($stmt && hms_verify_csrf()) {
-      $pidInt = (int)$pid;
-      $idInt = (int)$ID;
-      mysqli_stmt_bind_param($stmt, "siisssssss", $doctor, $pidInt, $idInt, $fname, $lname, $appdate, $apptime, $disease, $allergy, $prescription);
-      $query = mysqli_stmt_execute($stmt);
-      mysqli_stmt_close($stmt);
+    if (!hms_verify_csrf()) {
+        $flashMsg = 'Session expired. Please try again.';
+        $flashType = 'warning';
+    } else {
+        $stmt = mysqli_prepare($con, 'INSERT INTO prestb (doctor, pid, ID, fname, lname, appdate, apptime, disease, allergy, prescription) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        if ($stmt) {
+            $pidInt = (int)$pid;
+            $idInt  = (int)$ID;
+            mysqli_stmt_bind_param($stmt, 'siisssssss', $doctor, $pidInt, $idInt, $fname, $lname, $appdate, $apptime, $disease, $allergy, $prescription);
+            if (mysqli_stmt_execute($stmt)) {
+                $flashMsg = 'Prescription saved successfully.';
+                $flashType = 'info';
+            } else {
+                $flashMsg = 'Unable to save prescription. Please try again.';
+                $flashType = 'warning';
+            }
+            mysqli_stmt_close($stmt);
+        }
     }
-    if($query)
-    {
-      echo "<script>alert('Prescribed successfully!');</script>";
-    }
-    else{
-      echo "<script>alert('Unable to process your request. Try again!');</script>";
-    }
-  // else{
-  //   echo "<script>alert('GET is not working!');</script>";
-  // }initial
-  // enga error?
 }
 
+$pageTitle = 'Write Prescription — Global Hospitals';
+$isDashboard = true;
+require __DIR__ . '/include/layout_head.php';
 ?>
 
-<html lang="en">
-  <head>
-
-
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
-    <meta name="viewport" content="width=device-width, -scale=1, shrink-to-fit=no">
-    <!-- Bootstrap CSS -->
-    
-        <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/css/bootstrap.min.css" integrity="sha384-/Y6pD6FV/Vv2HJnA6t+vslU6fwYXjCFtcEpHbNJ0lyAFsXTsjBbfaDjzALeQsN6M" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    
-    <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-      <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-  <a class="navbar-brand" href="#"><i class="fa fa-user-plus" aria-hidden="true"></i> Global Hospital </a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
-  <style >
-    .bg-primary {
-    background: -webkit-linear-gradient(left, #3931af, #00c6ff);
-}
-.list-group-item.active {
-    z-index: 2;
-    color: #fff;
-    background-color: #342ac1;
-    border-color: #007bff;
-}
-.text-primary {
-    color: #342ac1!important;
-}
-
-.btn-primary{
-  background-color: #3c50c1;
-  border-color: #3c50c1;
-}
-  </style>
-
-<div class="collapse navbar-collapse" id="navbarSupportedContent">
-     <ul class="navbar-nav mr-auto">
-       <li class="nav-item">
-        <a class="nav-link" href="logout1.php"><i class="fa fa-sign-out" aria-hidden="true"></i>Logout</a>
-        
-      </li>
-       <li class="nav-item">
-       <a class="nav-link" href="doctor-panel.php"><i class="fa fa-sign-out" aria-hidden="true"></i>Back</a>
-      </li>
+<div class="hms-app">
+  <aside class="hms-sidebar" id="hmsSidebar" aria-label="Doctor navigation">
+    <div class="hms-sidebar-brand">
+      <a class="hms-brand" href="index.php">
+        <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+        <span>Global Hospitals</span>
+      </a>
+    </div>
+    <div class="hms-sidebar-role">Doctor Portal</div>
+    <ul class="hms-sidebar-nav">
+      <li><a href="doctor-panel.php" class="hms-sidebar-link"><i data-lucide="arrow-left"></i> Back to Dashboard</a></li>
+      <li><a href="doctor-panel.php#appointments" class="hms-sidebar-link"><i data-lucide="calendar-check"></i> Appointments</a></li>
+      <li><a href="doctor-panel.php#prescriptions" class="hms-sidebar-link active"><i data-lucide="file-text"></i> Write Prescription</a></li>
     </ul>
+    <div class="hms-sidebar-footer">
+      <a href="logout1.php" class="hms-sidebar-link"><i data-lucide="log-out"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <div class="hms-main">
+    <header class="hms-topbar">
+      <div class="hms-topbar-left">
+        <a href="doctor-panel.php" class="hms-btn hms-btn-outline hms-btn-sm">
+          <i data-lucide="arrow-left"></i> Back
+        </a>
+        <h2 class="hms-topbar-title">Write Prescription</h2>
+      </div>
+      <div class="hms-topbar-right">
+        <div class="hms-user-chip">
+          <span class="hms-avatar"><?php echo e(strtoupper(substr($doctor, 0, 2))); ?></span>
+          <span class="hms-user-name">Dr. <?php echo e($doctor); ?></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="hms-content">
+      <?php if ($flashMsg !== ''): ?>
+      <div class="hms-alert <?php echo $flashType === 'warning' ? 'hms-alert-warning' : 'hms-alert-info'; ?>" role="alert">
+        <i data-lucide="<?php echo $flashType === 'warning' ? 'alert-circle' : 'check-circle-2'; ?>"></i>
+        <span><?php echo e($flashMsg); ?></span>
+      </div>
+      <?php endif; ?>
+
+      <div class="hms-card" style="max-width:780px;">
+        <div class="hms-card-header">
+          <div>
+            <h3 class="hms-card-title">Patient Consultation Details</h3>
+            <p class="hms-card-subtitle">
+              <?php echo e(trim($fname . ' ' . $lname) ?: 'Selected Patient'); ?>
+              <?php if ($ID !== ''): ?> · Appointment #<?php echo e($ID); ?><?php endif; ?>
+              <?php if ($appdate !== ''): ?> · <?php echo e($appdate . ' ' . $apptime); ?><?php endif; ?>
+            </p>
+          </div>
+        </div>
+        <div class="hms-card-body">
+          <form name="prescribeform" method="post" action="prescribe.php" data-hms-form>
+            <?php echo hms_csrf_field(); ?>
+            <input type="hidden" name="fname" value="<?php echo e($fname); ?>">
+            <input type="hidden" name="lname" value="<?php echo e($lname); ?>">
+            <input type="hidden" name="appdate" value="<?php echo e($appdate); ?>">
+            <input type="hidden" name="apptime" value="<?php echo e($apptime); ?>">
+            <input type="hidden" name="pid" value="<?php echo e($pid); ?>">
+            <input type="hidden" name="ID" value="<?php echo e($ID); ?>">
+
+            <div class="hms-form-group">
+              <label class="hms-label" for="disease">Diagnosis / Disease <span class="hms-required">*</span></label>
+              <textarea id="disease" name="disease" class="hms-textarea" placeholder="Enter diagnosed condition or symptoms..." required></textarea>
+            </div>
+
+            <div class="hms-form-group">
+              <label class="hms-label" for="allergy">Allergies <span class="hms-required">*</span></label>
+              <textarea id="allergy" name="allergy" class="hms-textarea" placeholder="List known allergies or write 'None'..." required></textarea>
+            </div>
+
+            <div class="hms-form-group">
+              <label class="hms-label" for="prescription">Prescription &amp; Instructions <span class="hms-required">*</span></label>
+              <textarea id="prescription" name="prescription" class="hms-textarea" style="min-height:160px;" placeholder="Enter medicines, dosage, duration, and follow-up advice..." required></textarea>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="submit" name="prescribe" class="hms-btn hms-btn-primary hms-btn-lg">
+                <i data-lucide="file-check"></i>
+                Save Prescription
+              </button>
+              <a href="doctor-panel.php" class="hms-btn hms-btn-outline hms-btn-lg">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
   </div>
-</nav>
+</div>
 
-</head>
-  <style type="text/css">
-    button:hover{cursor:pointer;}
-    #inputbtn:hover{cursor:pointer;}
-  </style>
-
-<body style="padding-top:50px;">
-   <div class="container-fluid" style="margin-top:50px;">
-    <h3 style = "margin-left: 40%;  padding-bottom: 20px; font-family: 'IBM Plex Sans', sans-serif;"> Welcome &nbsp<?php echo $doctor ?>
-   </h3>
-
-   <div class="tab-pane" id="list-pres" role="tabpanel" aria-labelledby="list-pres-list">
-        <form class="form-group" name="prescribeform" method="post" action="prescribe.php">
-<?php echo hms_csrf_field(); ?>
-        
-          <div class="row">
-                  <div class="col-md-4"><label>Disease:</label></div>
-                  <div class="col-md-8">
-                  <!-- <input type="text" class="form-control" name="disease" required> -->
-                  <textarea id="disease" cols="86" rows ="5" name="disease" required></textarea>
-                  </div><br><br><br>
-                  
-                  <div class="col-md-4"><label>Allergies:</label></div>
-                  <div class="col-md-8">
-                  <!-- <input type="text"  class="form-control" name="allergy" required> -->
-                  <textarea id="allergy" cols="86" rows ="5" name="allergy" required></textarea>
-                  </div><br><br><br>
-                  <div class="col-md-4"><label>Prescription:</label></div>
-                  <div class="col-md-8">
-                  <!-- <input type="text" class="form-control"  name="prescription"  required> -->
-                  <textarea id="prescription" cols="86" rows ="10" name="prescription" required></textarea>
-                  </div><br><br><br>
-                  <input type="hidden" name="fname" value="<?php echo $fname ?>" />
-                  <input type="hidden" name="lname" value="<?php echo $lname ?>" />
-                  <input type="hidden" name="appdate" value="<?php echo $appdate ?>" />
-                  <input type="hidden" name="apptime" value="<?php echo $apptime ?>" />
-                  <input type="hidden" name="pid" value="<?php echo $pid ?>" />
-                  <input type="hidden" name="ID" value="<?php echo $ID ?>" />
-                  <br><br><br><br>
-          <input type="submit" name="prescribe" value="Prescribe" class="btn btn-primary" style="margin-left: 40pc;">
-          
-        </form>
-        <br>
-        
-      </div>
-      </div>
-      
-
-  
+<?php require __DIR__ . '/include/layout_footer.php'; ?>

@@ -1,0 +1,488 @@
+/* ============================================================================
+   Global Hospitals — Dashboard Layout & Components (dashboard.css)
+   ============================================================================ */
+
+.hms-app {
+  display: flex;
+  min-height: 100vh;
+  background: var(--hms-bg);
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────────────── */
+.hms-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--hms-primary);
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 200;
+  transition: transform var(--hms-transition);
+}
+
+.hms-sidebar-brand {
+  height: 72px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hms-sidebar-brand .hms-brand {
+  color: #FFFFFF;
+  font-size: 16px;
+}
+
+.hms-sidebar-close {
+  display: none;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  padding: 6px;
+}
+
+.hms-sidebar-role {
+  padding: 16px 20px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.hms-sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hms-sidebar-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: var(--hms-radius-sm);
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--hms-font);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--hms-transition), color var(--hms-transition);
+}
+
+.hms-sidebar-link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.hms-sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.hms-sidebar-link.active {
+  background: var(--hms-secondary);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.hms-sidebar-link.active svg {
+  opacity: 1;
+}
+
+.hms-sidebar-footer {
+  padding: 14px 12px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hms-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 59, 82, 0.45);
+  z-index: 190;
+}
+
+.hms-sidebar-backdrop.open {
+  display: block;
+}
+
+/* ── Main Content Area ─────────────────────────────────────────────────── */
+.hms-main {
+  flex: 1;
+  margin-left: 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hms-topbar {
+  height: 72px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--hms-border);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.hms-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hms-topbar-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--hms-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hms-sidebar-toggle {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--hms-radius-sm);
+  border: 1px solid var(--hms-border);
+  background: #FFFFFF;
+  color: var(--hms-primary);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hms-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hms-user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--hms-border);
+  border-radius: var(--hms-radius-full);
+  background: var(--hms-surface);
+}
+
+.hms-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--hms-primary);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.hms-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hms-text);
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hms-content {
+  padding: 28px;
+  flex: 1;
+}
+
+.hms-page-header {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hms-page-header h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.hms-page-header p {
+  font-size: 14px;
+  margin: 0;
+}
+
+/* ── Tabs ──────────────────────────────────────────────────────────────── */
+.hms-tab-panel {
+  display: none;
+}
+
+.hms-tab-panel.active {
+  display: block;
+}
+
+/* ── KPI Stat Grid ─────────────────────────────────────────────────────── */
+.hms-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.hms-stat-card {
+  background: var(--hms-card);
+  border: 1px solid var(--hms-border);
+  border-radius: var(--hms-radius);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--hms-shadow-xs);
+}
+
+.hms-stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hms-text-muted);
+  margin-bottom: 6px;
+}
+
+.hms-stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--hms-primary);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hms-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--hms-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hms-stat-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hms-stat-icon.primary { background: #EBF1F5; color: var(--hms-primary); }
+.hms-stat-icon.teal    { background: var(--hms-accent-soft); color: var(--hms-secondary-dark); }
+.hms-stat-icon.success { background: var(--hms-success-soft); color: var(--hms-success); }
+.hms-stat-icon.warning { background: var(--hms-warning-soft); color: #B47312; }
+.hms-stat-icon.danger  { background: var(--hms-danger-soft); color: var(--hms-danger); }
+
+/* ── Charts Grid ───────────────────────────────────────────────────────── */
+.hms-charts-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.hms-chart-box {
+  position: relative;
+  height: 260px;
+  width: 100%;
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────── */
+.hms-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  min-width: 640px;
+}
+
+.hms-table thead th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hms-text-muted);
+  background: var(--hms-surface);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hms-border);
+  white-space: nowrap;
+}
+
+.hms-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--hms-border);
+  color: var(--hms-text);
+  vertical-align: middle;
+}
+
+.hms-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.hms-table tbody tr:hover {
+  background: #F9FBFD;
+}
+
+.hms-td-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+/* ── Toolbar / Search Bar ──────────────────────────────────────────────── */
+.hms-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hms-search-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 420px;
+}
+
+.hms-search-form .hms-input {
+  padding: 9px 12px;
+}
+
+/* ── Empty State ───────────────────────────────────────────────────────── */
+.hms-empty {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--hms-text-muted);
+}
+
+.hms-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--hms-radius-full);
+  background: var(--hms-bg);
+  color: var(--hms-text-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.hms-empty-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hms-empty h4 {
+  font-size: 15px;
+  color: var(--hms-primary);
+  margin-bottom: 4px;
+}
+
+.hms-empty p {
+  font-size: 13.5px;
+  margin: 0;
+}
+
+/* ── Quick Actions Grid ────────────────────────────────────────────────── */
+.hms-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hms-quick-card {
+  background: var(--hms-card);
+  border: 1px solid var(--hms-border);
+  border-radius: var(--hms-radius);
+  padding: 20px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--hms-font);
+  transition: border-color var(--hms-transition), box-shadow var(--hms-transition), transform var(--hms-transition);
+}
+
+.hms-quick-card:hover {
+  border-color: var(--hms-secondary);
+  box-shadow: var(--hms-shadow-sm);
+  transform: translateY(-2px);
+}
+
+.hms-quick-card h3 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+
+.hms-quick-card p {
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ── Profile Summary ───────────────────────────────────────────────────── */
+.hms-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hms-profile-field {
+  background: var(--hms-surface);
+  border: 1px solid var(--hms-border);
+  border-radius: var(--hms-radius-sm);
+  padding: 14px 16px;
+}
+
+.hms-profile-field span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hms-text-muted);
+  margin-bottom: 4px;
+}
+
+.hms-profile-field strong {
+  font-size: 14px;
+  color: var(--hms-primary);
+  word-break: break-word;
+}

@@ -1,119 +1,74 @@
-<?php require_once __DIR__ . '/include/security.php'; hms_start_session(); ?>
 <?php
-include("header.php");
+require_once __DIR__ . '/include/security.php';
+hms_start_session();
+
+$pageTitle = 'Patient Login — Global Hospitals';
+$activeNav = 'patient';
+$showPublicFooter = true;
+
+require __DIR__ . '/include/layout_head.php';
+require __DIR__ . '/include/navbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-    <!-- Bootstrap CSS -->
-    <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/css/bootstrap.min.css" integrity="sha384-/Y6pD6FV/Vv2HJnA6t+vslU6fwYXjCFtcEpHbNJ0lyAFsXTsjBbfaDjzALeQsN6M" crossorigin="anonymous">
-    <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-
-    <link rel="stylesheet" type="text/css" href="css/style2.css">
-
-
-    
-  </head>
-  <style type="text/css">
-    #inputbtn:hover{cursor:pointer;}
-    .card{
-    background: #f8f9fa;
-    border-top-left-radius: 5% 5%;
-    border-bottom-left-radius: 5% 5%;
-    border-top-right-radius: 5% 5%;
-    border-bottom-right-radius: 5% 5%;
-}
-
-  </style>
-  <body style="background: -webkit-linear-gradient(left, #3931af, #00c6ff); background-size: cover;">
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav" >
-    <div class="container">
-
-      <a class="navbar-brand js-scroll-trigger" href="index.php" style="margin-top: 10px;margin-left:-65px;font-family: 'IBM Plex Sans', sans-serif;"><h4><i class="fa fa-user-plus" aria-hidden="true"></i>&nbsp GLOBAL HOSPITALS</h4></a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarResponsive">
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="index.php" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>HOME</h6></a>
-          </li>
-  
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="services.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>ABOUT US</h6></a>
-          </li>
-
-          <li class="nav-item">
-            <a class="nav-link js-scroll-trigger" href="contact.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>CONTACT</h6></a>
-          </li>
+<main class="hms-centered-page">
+  <div class="hms-auth-shell" style="width:100%;">
+    <aside class="hms-auth-aside">
+      <div>
+        <h3>Welcome Back</h3>
+        <p>Sign in to your patient dashboard to manage appointments, view prescriptions, and download PDF bills.</p>
+        <ul class="hms-auth-list">
+          <li><i data-lucide="calendar-check"></i> Book or cancel appointments</li>
+          <li><i data-lucide="file-text"></i> Review digital prescriptions</li>
+          <li><i data-lucide="download"></i> Generate PDF billing summaries</li>
         </ul>
       </div>
-    </div>
-  </nav>
+      <div style="margin-top:28px;">
+        <p style="font-size:13px;margin-bottom:10px;">New to Global Hospitals?</p>
+        <a href="index.php#patient-portal" class="hms-btn hms-btn-outline hms-btn-block" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);">
+          Create Patient Account
+        </a>
+      </div>
+    </aside>
 
-
-
-    <div class="container-fluid" style="margin-top:60px;margin-bottom:60px;color:#34495E;">
-      <div class="row">
-
-        
-
-         <div class="col-md-7" style="padding-left: 180px; ">
-                 <div style="-webkit-animation: mover 2s infinite alternate;
-    animation: mover 1s infinite alternate;">
-          <img src="images/ambulance1.png" alt="" style="width: 20%;padding-left: 40px;margin-top: 150px;margin-left: 45px;margin-bottom:15px">
+    <div class="hms-auth-body">
+      <div style="margin-bottom:24px;">
+        <span class="hms-eyebrow" style="margin-bottom:10px;">
+          <i data-lucide="user" style="width:13px;height:13px;"></i>
+          Patient Portal
+        </span>
+        <h1 style="font-size:26px;margin-bottom:4px;">Patient Login</h1>
+        <p style="font-size:14px;margin:0;">Enter your registered email address and password.</p>
       </div>
 
-      <div style="color: white;">
-            <h4 style="font-family: 'IBM Plex Sans', sans-serif;"> We are here for you!</h4>
-          </div>
+      <form method="POST" action="func.php" data-hms-form>
+        <?php echo hms_csrf_field(); ?>
+        <div class="hms-form-group">
+          <label class="hms-label" for="pat-email">Email Address <span class="hms-required">*</span></label>
+          <input id="pat-email" type="email" name="email" class="hms-input" placeholder="you@example.com" required autocomplete="email">
+        </div>
 
-         </div>
-
-         <div class="col-md-4" style="margin-top: 5%;right: 8%">
-          <div class="card" style="font-family: 'IBM Plex Sans', sans-serif;">
-            <div class="card-body">
-              <center>
-                <i class="fa fa-hospital-o fa-3x" aria-hidden="true" style="color:#0062cc"></i>
-                <br>
-              <h3 style="margin-top: 10%">Patient Login</h3><br>
-              <form class="form-group" method="POST" action="func.php">
-<?php echo hms_csrf_field(); ?>
-                <div class="row" style="margin-top: 10%">
-                  <div class="col-md-4"><label>Email-ID: </label></div>
-                  <div class="col-md-8"><input type="text" name="email" class="form-control" placeholder="enter email ID" required/></div><br><br>
-                  <div class="col-md-4" style="margin-top: 8%"><label>Password: </label></div>
-                  <div class="col-md-8" style="margin-top: 8%"><input type="password" class="form-control" name="password2" placeholder="enter password" required/></div><br><br><br>
-                </div>
-                <div class="row">
-                 <div class="col-md-4"  style="padding-left: 160px;margin-top: 10%">
-                    <center><input type="submit" id="inputbtn" name="patsub" value="Login" class="btn btn-primary"></center></div>           
-                 <!--  <div class="col-md-8" style="margin-top: 10%">
-                    <a href="index.php" class="btn btn-primary">Back</a></div> -->
-                </div>
-              </form>
-            </center>
-            </div>
+        <div class="hms-form-group">
+          <label class="hms-label" for="pat-password">Password <span class="hms-required">*</span></label>
+          <div class="hms-input-wrap">
+            <input id="pat-password" type="password" name="password2" class="hms-input" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="hms-pw-toggle" data-pw-toggle="pat-password" aria-label="Show password">
+              <i data-lucide="eye"></i>
+            </button>
           </div>
         </div>
 
+        <button type="submit" id="inputbtn" name="patsub" class="hms-btn hms-btn-primary hms-btn-lg hms-btn-block" style="margin-top:8px;">
+          <i data-lucide="log-in"></i>
+          Sign In
+        </button>
+      </form>
 
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--hms-border);display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:8px;">
+        <a href="index.php#doctor-portal">Doctor Login</a>
+        <a href="index.php#admin-portal">Admin Login</a>
       </div>
     </div>
+  </div>
+</main>
 
-
-
-
-
-    <!-- Optional JavaScript -->
-    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.11.0/umd/popper.min.js" integrity="sha384-b/U6ypiBEHpOf/4+1nzFpr53nxSS+GLCkfwBdFNTxtclqqenISfwAzpKaMNFNmj4" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/js/bootstrap.min.js" integrity="sha384-h0AbiXch4ZDo7tp9hKZ4TsHbi047NrKGLO3SEJAg45jXxnGIfYzk4Si90RDIqNm1" crossorigin="anonymous"></script>
-  </body>
-</html>
+<?php require __DIR__ . '/include/layout_footer.php'; ?>

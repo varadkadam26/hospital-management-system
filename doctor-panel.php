@@ -2,414 +2,388 @@
 include('func1.php');
 require_once __DIR__ . '/config/config.php';
 hms_require_role('doctor');
-?>
-<!DOCTYPE html>
-<?php
-$doctor = $_SESSION['dname'];
-if(isset($_GET['cancel']))
-  {
-    $appid = isset($_GET['ID']) ? (int)$_GET['ID'] : 0;
-    $cStmt = mysqli_prepare($con, "UPDATE appointmenttb SET doctorStatus = 0 WHERE ID = ? AND doctor = ?");
-    $query = false;
+
+$doctor = (string)$_SESSION['dname'];
+$flashMsg  = '';
+$flashType = '';
+
+if (isset($_GET['cancel']) && isset($_GET['ID'])) {
+    $appid = (int)$_GET['ID'];
+    $cStmt = mysqli_prepare($con, 'UPDATE appointmenttb SET doctorStatus = 0 WHERE ID = ? AND doctor = ?');
+    $ok = false;
     if ($cStmt) {
-      mysqli_stmt_bind_param($cStmt, "is", $appid, $doctor);
-      $query = mysqli_stmt_execute($cStmt);
-      mysqli_stmt_close($cStmt);
+        mysqli_stmt_bind_param($cStmt, 'is', $appid, $doctor);
+        $ok = mysqli_stmt_execute($cStmt);
+        mysqli_stmt_close($cStmt);
     }
-    if($query)
-    {
-      require_once __DIR__ . '/include/mail.php';
-      $qStmt = mysqli_prepare($con, "SELECT email FROM appointmenttb WHERE ID = ? AND doctor = ? LIMIT 1");
-      $q = false;
-      if ($qStmt) {
-        mysqli_stmt_bind_param($qStmt, "is", $appid, $doctor);
-        mysqli_stmt_execute($qStmt);
-        $q = mysqli_stmt_get_result($qStmt);
-      }
-      if($q && ($row = mysqli_fetch_assoc($q)) && !empty($row['email'])) {
-        sendMail(
-          $row['email'],
-          'Appointment Cancelled',
-          'Your appointment has been cancelled by the doctor.'
-        );
-      }
-      echo "<script>alert('Your appointment successfully cancelled');</script>";
+
+    if ($ok) {
+        require_once __DIR__ . '/include/mail.php';
+        $qStmt = mysqli_prepare($con, 'SELECT email FROM appointmenttb WHERE ID = ? AND doctor = ? LIMIT 1');
+        if ($qStmt) {
+            mysqli_stmt_bind_param($qStmt, 'is', $appid, $doctor);
+            mysqli_stmt_execute($qStmt);
+            $q = mysqli_stmt_get_result($qStmt);
+            if ($q && ($row = mysqli_fetch_assoc($q)) && !empty($row['email'])) {
+                sendMail($row['email'], 'Appointment Cancelled', 'Your appointment has been cancelled by the doctor.');
+            }
+            mysqli_stmt_close($qStmt);
+        }
+        $flashMsg  = 'Appointment #' . $appid . ' has been cancelled.';
+        $flashType = 'info';
     }
-  }
+}
 
-  // if(isset($_GET['prescribe'])){
-    
-  //   $pid = $_GET['pid'];
-  //   $ID = $_GET['ID'];
-  //   $appdate = $_GET['appdate'];
-  //   $apptime = $_GET['apptime'];
-  //   $disease = $_GET['disease'];
-  //   $allergy = $_GET['allergy'];
-  //   $prescription = $_GET['prescription'];
-  //   $query=mysqli_query($con,"insert into prestb(doctor,pid,ID,appdate,apptime,disease,allergy,prescription) values ('$doctor',$pid,$ID,'$appdate','$apptime','$disease','$allergy','$prescription');");
-  //   if($query)
-  //   {
-  //     echo "<script>alert('Prescribed successfully!');</script>";
-  //   }
-  //   else{
-  //     echo "<script>alert('Unable to process your request. Try again!');</script>";
-  //   }
-  // }
+// Fetch doctor profile
+$docProfile = ['email' => '', 'spec' => '', 'docFees' => ''];
+$dpf = mysqli_prepare($con, 'SELECT email, spec, docFees FROM doctb WHERE username = ? LIMIT 1');
+if ($dpf) {
+    mysqli_stmt_bind_param($dpf, 's', $doctor);
+    mysqli_stmt_execute($dpf);
+    $r = mysqli_stmt_get_result($dpf);
+    if ($r && ($row = mysqli_fetch_assoc($r))) {
+        $docProfile = $row;
+    }
+    mysqli_stmt_close($dpf);
+}
 
+// Fetch assigned appointments
+$appointments = [];
+$activeCount = 0;
+$cancelledCount = 0;
+$daStmt = mysqli_prepare($con, 'SELECT pid, ID, fname, lname, gender, email, contact, appdate, apptime, userStatus, doctorStatus FROM appointmenttb WHERE doctor = ? ORDER BY appdate DESC, apptime DESC');
+if ($daStmt) {
+    mysqli_stmt_bind_param($daStmt, 's', $doctor);
+    mysqli_stmt_execute($daStmt);
+    $res = mysqli_stmt_get_result($daStmt);
+    while ($res && ($row = mysqli_fetch_assoc($res))) {
+        $appointments[] = $row;
+        if ((int)$row['userStatus'] === 1 && (int)$row['doctorStatus'] === 1) {
+            $activeCount++;
+        } else {
+            $cancelledCount++;
+        }
+    }
+    mysqli_stmt_close($daStmt);
+}
 
+// Fetch prescriptions written by doctor
+$prescriptions = [];
+$dpStmt = mysqli_prepare($con, 'SELECT pid, fname, lname, ID, appdate, apptime, disease, allergy, prescription FROM prestb WHERE doctor = ? ORDER BY appdate DESC, apptime DESC');
+if ($dpStmt) {
+    mysqli_stmt_bind_param($dpStmt, 's', $doctor);
+    mysqli_stmt_execute($dpStmt);
+    $res = mysqli_stmt_get_result($dpStmt);
+    while ($res && ($row = mysqli_fetch_assoc($res))) {
+        $prescriptions[] = $row;
+    }
+    mysqli_stmt_close($dpStmt);
+}
+
+$pageTitle = 'Doctor Dashboard — Global Hospitals';
+$isDashboard = true;
+require __DIR__ . '/include/layout_head.php';
 ?>
-<html lang="en">
-  <head>
 
+<div class="hms-app">
+  <div class="hms-sidebar-backdrop" id="hmsBackdrop"></div>
 
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/css/bootstrap.min.css" integrity="sha384-/Y6pD6FV/Vv2HJnA6t+vslU6fwYXjCFtcEpHbNJ0lyAFsXTsjBbfaDjzALeQsN6M" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    
-    <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-      <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-  <a class="navbar-brand" href="#"><i class="fa fa-user-plus" aria-hidden="true"></i> Global Hospital </a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
-    <style >
-      .btn-outline-light:hover{
-        color: #25bef7;
-        background-color: #f8f9fa;
-        border-color: #f8f9fa;
-      }
-    </style>
-
-  <style >
-    .bg-primary {
-    background: -webkit-linear-gradient(left, #3931af, #00c6ff);
-}
-.list-group-item.active {
-    z-index: 2;
-    color: #fff;
-    background-color: #342ac1;
-    border-color: #007bff;
-}
-.text-primary {
-    color: #342ac1!important;
-}
-  </style>
-
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-     <ul class="navbar-nav mr-auto">
-       <li class="nav-item">
-        <a class="nav-link" href="logout1.php"><i class="fa fa-sign-out" aria-hidden="true"></i>Logout</a>
-      </li>
-       <li class="nav-item">
-        <a class="nav-link" href="#"></a>
-      </li>
-    </ul>
-    <form class="form-inline my-2 my-lg-0" method="post" action="search.php">
-      <input class="form-control mr-sm-2" type="text" placeholder="Enter contact number" aria-label="Search" name="contact">
-      <input type="submit" class="btn btn-outline-light" id="inputbtn" name="search_submit" value="Search">
-    </form>
-  </div>
-</nav>
-  </head>
-  <style type="text/css">
-    button:hover{cursor:pointer;}
-    #inputbtn:hover{cursor:pointer;}
-  </style>
-  <body style="padding-top:50px;">
-   <div class="container-fluid" style="margin-top:50px;">
-    <h3 style = "margin-left: 40%; padding-bottom: 20px;font-family:'IBM Plex Sans', sans-serif;"> Welcome &nbsp<?php echo $_SESSION['dname'] ?>  </h3>
-    <div class="row">
-  <div class="col-md-4" style="max-width:18%;margin-top: 3%;">
-    <div class="list-group" id="list-tab" role="tablist">
-      <a class="list-group-item list-group-item-action active" href="#list-dash" role="tab" aria-controls="home" data-toggle="list">Dashboard</a>
-      <a class="list-group-item list-group-item-action" href="#list-app" id="list-app-list" role="tab" data-toggle="list" aria-controls="home">Appointments</a>
-      <a class="list-group-item list-group-item-action" href="#list-pres" id="list-pres-list" role="tab" data-toggle="list" aria-controls="home"> Prescription List</a>
-      
-    </div><br>
-  </div>
-  <div class="col-md-8" style="margin-top: 3%;">
-    <div class="tab-content" id="nav-tabContent" style="width: 950px;">
-      <div class="tab-pane fade show active" id="list-dash" role="tabpanel" aria-labelledby="list-dash-list">
-        
-              <div class="container-fluid container-fullw bg-white" >
-              <div class="row">
-
-               <div class="col-sm-4" style="left: 10%">
-                  <div class="panel panel-white no-radius text-center">
-                    <div class="panel-body">
-                      <span class="fa-stack fa-2x"> <i class="fa fa-square fa-stack-2x text-primary"></i> <i class="fa fa-list fa-stack-1x fa-inverse"></i> </span>
-                      <h4 class="StepTitle" style="margin-top: 5%;"> View Appointments</h4>
-                      <script>
-                        function clickDiv(id) {
-                          document.querySelector(id).click();
-                        }
-                      </script>                      
-                      <p class="links cl-effect-1">
-                        <a href="#list-app" onclick="clickDiv('#list-app-list')">
-                          Appointment List
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-sm-4" style="left: 15%">
-                  <div class="panel panel-white no-radius text-center">
-                    <div class="panel-body">
-                      <span class="fa-stack fa-2x"> <i class="fa fa-square fa-stack-2x text-primary"></i> <i class="fa fa-list-ul fa-stack-1x fa-inverse"></i> </span>
-                      <h4 class="StepTitle" style="margin-top: 5%;"> Prescriptions</h4>
-                        
-                      <p class="links cl-effect-1">
-                        <a href="#list-pres" onclick="clickDiv('#list-pres-list')">
-                          Prescription List
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>    
-
-             </div>
-           </div>
-         </div>
-    
-
-    <div class="tab-pane fade" id="list-app" role="tabpanel" aria-labelledby="list-home-list">
-        
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                    <th scope="col">Patient ID</th>
-                    <th scope="col">Appointment ID</th>
-                    <th scope="col">First Name</th>
-                    <th scope="col">Last Name</th>
-                    <th scope="col">Gender</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Contact</th>
-                    <th scope="col">Appointment Date</th>
-                    <th scope="col">Appointment Time</th>
-                    <th scope="col">Current Status</th>
-                    <th scope="col">Action</th>
-                    <th scope="col">Prescribe</th>
-
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-                    require_once __DIR__ . '/config/config.php';
-                    global $con;
-                    $dname = $_SESSION['dname'];
-                    $daStmt = mysqli_prepare($con, "SELECT pid, ID, fname, lname, gender, email, contact, appdate, apptime, userStatus, doctorStatus FROM appointmenttb WHERE doctor = ?");
-                    mysqli_stmt_bind_param($daStmt, "s", $dname);
-                    mysqli_stmt_execute($daStmt);
-                    $result = mysqli_stmt_get_result($daStmt);
-                    while ($row = mysqli_fetch_array($result)){
-                      ?>
-                      <tr>
-                      <td><?php echo $row['pid'];?></td>
-                        <td><?php echo $row['ID'];?></td>
-                        <td><?php echo $row['fname'];?></td>
-                        <td><?php echo $row['lname'];?></td>
-                        <td><?php echo $row['gender'];?></td>
-                        <td><?php echo $row['email'];?></td>
-                        <td><?php echo $row['contact'];?></td>
-                        <td><?php echo $row['appdate'];?></td>
-                        <td><?php echo $row['apptime'];?></td>
-                        <td>
-                    <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Active";
-                    }
-                    if(($row['userStatus']==0) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Cancelled by Patient";
-                    }
-
-                    if(($row['userStatus']==1) && ($row['doctorStatus']==0))  
-                    {
-                      echo "Cancelled by You";
-                    }
-                        ?></td>
-
-                     <td>
-                        <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                        { ?>
-
-													
-	                        <a href="doctor-panel.php?ID=<?php echo $row['ID']?>&cancel=update" 
-                              onClick="return confirm('Are you sure you want to cancel this appointment ?')"
-                              title="Cancel Appointment" tooltip-placement="top" tooltip="Remove"><button class="btn btn-danger">Cancel</button></a>
-	                        <?php } else {
-
-                                echo "Cancelled";
-                                } ?>
-                        
-                        </td>
-
-                        <td>
-
-                        <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                        { ?>
-
-                        <a href="prescribe.php?pid=<?php echo $row['pid']?>&ID=<?php echo $row['ID']?>&fname=<?php echo $row['fname']?>&lname=<?php echo $row['lname']?>&appdate=<?php echo $row['appdate']?>&apptime=<?php echo $row['apptime']?>"
-                        tooltip-placement="top" tooltip="Remove" title="prescribe">
-                        <button class="btn btn-success">Prescibe</button></a>
-                        <?php } else {
-
-                            echo "-";
-                            } ?>
-                        
-                        </td>
-
-
-                      </tr></a>
-                    <?php } ?>
-                </tbody>
-              </table>
-        <br>
-      </div>
-
-      
-
-      <div class="tab-pane fade" id="list-pres" role="tabpanel" aria-labelledby="list-pres-list">
-        <table class="table table-hover">
-                <thead>
-                  <tr>
-                    
-                    <th scope="col">Patient ID</th>
-                    
-                    <th scope="col">First Name</th>
-                    <th scope="col">Last Name</th>
-                    <th scope="col">Appointment ID</th>
-                    <th scope="col">Appointment Date</th>
-                    <th scope="col">Appointment Time</th>
-                    <th scope="col">Disease</th>
-                    <th scope="col">Allergy</th>
-                    <th scope="col">Prescribe</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-
-                    require_once __DIR__ . '/config/config.php';
-                    global $con;
-
-                    $dpStmt = mysqli_prepare($con, "SELECT pid, fname, lname, ID, appdate, apptime, disease, allergy, prescription FROM prestb WHERE doctor = ?");
-                    mysqli_stmt_bind_param($dpStmt, "s", $doctor);
-                    mysqli_stmt_execute($dpStmt);
-                    $result = mysqli_stmt_get_result($dpStmt);
-                    if(!$result){
-                      echo mysqli_error($con);
-                    }
-                    
-
-                    while ($row = mysqli_fetch_array($result)){
-                  ?>
-                      <tr>
-                        <td><?php echo $row['pid'];?></td>
-                        <td><?php echo $row['fname'];?></td>
-                        <td><?php echo $row['lname'];?></td>
-                        <td><?php echo $row['ID'];?></td>
-                        
-                        <td><?php echo $row['appdate'];?></td>
-                        <td><?php echo $row['apptime'];?></td>
-                        <td><?php echo $row['disease'];?></td>
-                        <td><?php echo $row['allergy'];?></td>
-                        <td><?php echo $row['prescription'];?></td>
-                    
-                      </tr>
-                    <?php }
-                    ?>
-                </tbody>
-              </table>
-      </div>
-
-
-
-
-      <div class="tab-pane fade" id="list-app" role="tabpanel" aria-labelledby="list-pat-list">
-        
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                    <th scope="col">First Name</th>
-                    <th scope="col">Last Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Contact</th>
-                    <th scope="col">Doctor Name</th>
-                    <th scope="col">Consultancy Fees</th>
-                    <th scope="col">Appointment Date</th>
-                    <th scope="col">Appointment Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-
-                    require_once __DIR__ . '/config/config.php';
-                    global $con;
-
-                    $query = "select * from appointmenttb;";
-                    $result = mysqli_query($con,$query);
-                    while ($row = mysqli_fetch_array($result)){
-              
-                      #$fname = $row['fname'];
-                      #$lname = $row['lname'];
-                      #$email = $row['email'];
-                      #$contact = $row['contact'];
-                  ?>
-                      <tr>
-                        <td><?php echo $row['fname'];?></td>
-                        <td><?php echo $row['lname'];?></td>
-                        <td><?php echo $row['email'];?></td>
-                        <td><?php echo $row['contact'];?></td>
-                        <td><?php echo $row['doctor'];?></td>
-                        <td><?php echo $row['docFees'];?></td>
-                        <td><?php echo $row['appdate'];?></td>
-                        <td><?php echo $row['apptime'];?></td>
-                      </tr>
-                    <?php } ?>
-                </tbody>
-              </table>
-        <br>
-      </div>
-
-
-
-
-
-      <div class="tab-pane fade" id="list-messages" role="tabpanel" aria-labelledby="list-messages-list">...</div>
-      <div class="tab-pane fade" id="list-settings" role="tabpanel" aria-labelledby="list-settings-list">
-        <form class="form-group" method="post" action="admin-panel1.php">
-          <div class="row">
-                  <div class="col-md-4"><label>Doctor Name:</label></div>
-                  <div class="col-md-8"><input type="text" class="form-control" name="doctor" required></div><br><br>
-                  <div class="col-md-4"><label>Password:</label></div>
-                  <div class="col-md-8"><input type="password" class="form-control"  name="dpassword" required></div><br><br>
-                  <div class="col-md-4"><label>Email ID:</label></div>
-                  <div class="col-md-8"><input type="email"  class="form-control" name="demail" required></div><br><br>
-                  <div class="col-md-4"><label>Consultancy Fees:</label></div>
-                  <div class="col-md-8"><input type="text" class="form-control"  name="docFees" required></div><br><br>
-                </div>
-          <input type="submit" name="docsub" value="Add Doctor" class="btn btn-primary">
-        </form>
-      </div>
-       <div class="tab-pane fade" id="list-attend" role="tabpanel" aria-labelledby="list-attend-list">...</div>
+  <aside class="hms-sidebar" id="hmsSidebar" aria-label="Doctor navigation">
+    <div class="hms-sidebar-brand">
+      <a class="hms-brand" href="index.php">
+        <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+        <span>Global Hospitals</span>
+      </a>
+      <button type="button" class="hms-sidebar-close" id="hmsSidebarClose" aria-label="Close menu">
+        <i data-lucide="x"></i>
+      </button>
     </div>
+
+    <div class="hms-sidebar-role">Doctor Portal</div>
+    <ul class="hms-sidebar-nav">
+      <li><button type="button" class="hms-sidebar-link active" data-hms-tab="overview" data-title="Doctor Dashboard"><i data-lucide="layout-dashboard"></i> Overview</button></li>
+      <li><button type="button" class="hms-sidebar-link" data-hms-tab="appointments" data-title="Assigned Appointments"><i data-lucide="calendar-check"></i> Appointments</button></li>
+      <li><button type="button" class="hms-sidebar-link" data-hms-tab="prescriptions" data-title="Prescriptions"><i data-lucide="file-text"></i> Prescriptions</button></li>
+      <li><button type="button" class="hms-sidebar-link" data-hms-tab="profile" data-title="Doctor Profile"><i data-lucide="user"></i> Profile</button></li>
+    </ul>
+
+    <div class="hms-sidebar-footer">
+      <a href="logout1.php" class="hms-sidebar-link">
+        <i data-lucide="log-out"></i>
+        Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <div class="hms-main">
+    <header class="hms-topbar">
+      <div class="hms-topbar-left">
+        <button type="button" class="hms-sidebar-toggle" id="hmsSidebarOpen" aria-label="Open menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <h2 class="hms-topbar-title" id="hmsTopbarTitle">Doctor Dashboard</h2>
+      </div>
+      <div class="hms-topbar-right">
+        <div class="hms-user-chip">
+          <span class="hms-avatar"><?php echo e(strtoupper(substr($doctor, 0, 2))); ?></span>
+          <span class="hms-user-name">Dr. <?php echo e($doctor); ?></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="hms-content">
+      <?php if ($flashMsg !== ''): ?>
+      <div class="hms-alert hms-alert-info" role="alert">
+        <i data-lucide="check-circle-2"></i>
+        <span><?php echo e($flashMsg); ?></span>
+      </div>
+      <?php endif; ?>
+
+      <!-- Overview -->
+      <section class="hms-tab-panel active" data-hms-panel="overview">
+        <div class="hms-page-header">
+          <div>
+            <h1>Welcome, Dr. <?php echo e($doctor); ?></h1>
+            <p>Review assigned appointments, search patients, and manage prescriptions.</p>
+          </div>
+          <form class="hms-search-form" method="post" action="search.php">
+            <input class="hms-input" type="text" name="contact" placeholder="Search patient by contact..." required>
+            <button type="submit" name="search_submit" class="hms-btn hms-btn-primary">
+              <i data-lucide="search"></i>
+              Search
+            </button>
+          </form>
+        </div>
+
+        <div class="hms-stats-grid">
+          <div class="hms-stat-card">
+            <div>
+              <div class="hms-stat-label">Total Assigned</div>
+              <div class="hms-stat-value"><?php echo count($appointments); ?></div>
+            </div>
+            <span class="hms-stat-icon primary"><i data-lucide="calendar"></i></span>
+          </div>
+          <div class="hms-stat-card">
+            <div>
+              <div class="hms-stat-label">Active Visits</div>
+              <div class="hms-stat-value"><?php echo $activeCount; ?></div>
+            </div>
+            <span class="hms-stat-icon success"><i data-lucide="calendar-check"></i></span>
+          </div>
+          <div class="hms-stat-card">
+            <div>
+              <div class="hms-stat-label">Cancelled</div>
+              <div class="hms-stat-value"><?php echo $cancelledCount; ?></div>
+            </div>
+            <span class="hms-stat-icon danger"><i data-lucide="calendar-x"></i></span>
+          </div>
+          <div class="hms-stat-card">
+            <div>
+              <div class="hms-stat-label">Prescriptions Issued</div>
+              <div class="hms-stat-value"><?php echo count($prescriptions); ?></div>
+            </div>
+            <span class="hms-stat-icon teal"><i data-lucide="file-text"></i></span>
+          </div>
+        </div>
+
+        <div class="hms-card">
+          <div class="hms-card-header">
+            <div>
+              <h3 class="hms-card-title">Upcoming &amp; Recent Appointments</h3>
+              <p class="hms-card-subtitle">Manage your patient consultations</p>
+            </div>
+            <button type="button" class="hms-btn hms-btn-outline hms-btn-sm" data-hms-goto="appointments">View all</button>
+          </div>
+          <?php if (empty($appointments)): ?>
+            <div class="hms-empty">
+              <div class="hms-empty-icon"><i data-lucide="calendar"></i></div>
+              <h4>No appointments assigned</h4>
+              <p>Patient appointments scheduled with you will appear here.</p>
+            </div>
+          <?php else: ?>
+            <div class="hms-table-wrap">
+              <table class="hms-table">
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Contact</th>
+                    <th>Date &amp; Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach (array_slice($appointments, 0, 6) as $row):
+                    $u = (int)$row['userStatus'];
+                    $d = (int)$row['doctorStatus'];
+                    if ($u === 1 && $d === 1) { $badge = 'hms-badge-success'; $label = 'Active'; }
+                    elseif ($u === 0) { $badge = 'hms-badge-warning'; $label = 'Cancelled by Patient'; }
+                    else { $badge = 'hms-badge-danger'; $label = 'Cancelled by You'; }
+                  ?>
+                  <tr>
+                    <td><strong><?php echo e($row['fname'] . ' ' . $row['lname']); ?></strong><br><span style="font-size:12px;color:var(--hms-text-muted);">ID #<?php echo (int)$row['pid']; ?> · <?php echo e($row['gender']); ?></span></td>
+                    <td><?php echo e($row['contact']); ?></td>
+                    <td><?php echo e($row['appdate']); ?><br><span style="font-size:12px;color:var(--hms-text-muted);"><?php echo e($row['apptime']); ?></span></td>
+                    <td><span class="hms-badge <?php echo $badge; ?>"><?php echo $label; ?></span></td>
+                    <td>
+                      <?php if ($u === 1 && $d === 1): ?>
+                        <div class="hms-td-actions">
+                          <a href="prescribe.php?pid=<?php echo (int)$row['pid']; ?>&ID=<?php echo (int)$row['ID']; ?>&fname=<?php echo urlencode($row['fname']); ?>&lname=<?php echo urlencode($row['lname']); ?>&appdate=<?php echo urlencode($row['appdate']); ?>&apptime=<?php echo urlencode($row['apptime']); ?>" class="hms-btn hms-btn-secondary hms-btn-sm">Prescribe</a>
+                          <a href="doctor-panel.php?ID=<?php echo (int)$row['ID']; ?>&cancel=update" class="hms-btn hms-btn-danger hms-btn-sm" onclick="return confirm('Are you sure you want to cancel this appointment?');">Cancel</a>
+                        </div>
+                      <?php else: ?>
+                        <span class="hms-badge hms-badge-neutral">Closed</span>
+                      <?php endif; ?>
+                    </td>
+                  </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php endif; ?>
+        </div>
+      </section>
+
+      <!-- Full Appointments Tab -->
+      <section class="hms-tab-panel" data-hms-panel="appointments">
+        <div class="hms-page-header">
+          <div>
+            <h1>Assigned Appointments</h1>
+            <p>Full list of patient appointments assigned to Dr. <?php echo e($doctor); ?>.</p>
+          </div>
+          <form class="hms-search-form" method="post" action="search.php">
+            <input class="hms-input" type="text" name="contact" placeholder="Search by contact..." required>
+            <button type="submit" name="search_submit" class="hms-btn hms-btn-primary">Search</button>
+          </form>
+        </div>
+
+        <div class="hms-card">
+          <?php if (empty($appointments)): ?>
+            <div class="hms-empty">
+              <div class="hms-empty-icon"><i data-lucide="calendar-off"></i></div>
+              <h4>No appointments found</h4>
+              <p>Scheduled consultations will appear here.</p>
+            </div>
+          <?php else: ?>
+            <div class="hms-table-wrap">
+              <table class="hms-table">
+                <thead>
+                  <tr>
+                    <th>Patient ID</th>
+                    <th>Appt ID</th>
+                    <th>Patient Name</th>
+                    <th>Gender</th>
+                    <th>Email / Contact</th>
+                    <th>Date &amp; Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach ($appointments as $row):
+                    $u = (int)$row['userStatus'];
+                    $d = (int)$row['doctorStatus'];
+                    if ($u === 1 && $d === 1) { $badge = 'hms-badge-success'; $label = 'Active'; }
+                    elseif ($u === 0) { $badge = 'hms-badge-warning'; $label = 'Cancelled by Patient'; }
+                    else { $badge = 'hms-badge-danger'; $label = 'Cancelled by You'; }
+                  ?>
+                  <tr>
+                    <td>#<?php echo (int)$row['pid']; ?></td>
+                    <td>#<?php echo (int)$row['ID']; ?></td>
+                    <td><strong><?php echo e($row['fname'] . ' ' . $row['lname']); ?></strong></td>
+                    <td><?php echo e($row['gender']); ?></td>
+                    <td><?php echo e($row['email']); ?><br><span style="font-size:12px;color:var(--hms-text-muted);"><?php echo e($row['contact']); ?></span></td>
+                    <td><?php echo e($row['appdate']); ?><br><span style="font-size:12px;color:var(--hms-text-muted);"><?php echo e($row['apptime']); ?></span></td>
+                    <td><span class="hms-badge <?php echo $badge; ?>"><?php echo $label; ?></span></td>
+                    <td>
+                      <?php if ($u === 1 && $d === 1): ?>
+                        <div class="hms-td-actions">
+                          <a href="prescribe.php?pid=<?php echo (int)$row['pid']; ?>&ID=<?php echo (int)$row['ID']; ?>&fname=<?php echo urlencode($row['fname']); ?>&lname=<?php echo urlencode($row['lname']); ?>&appdate=<?php echo urlencode($row['appdate']); ?>&apptime=<?php echo urlencode($row['apptime']); ?>" class="hms-btn hms-btn-secondary hms-btn-sm">Prescribe</a>
+                          <a href="doctor-panel.php?ID=<?php echo (int)$row['ID']; ?>&cancel=update" class="hms-btn hms-btn-danger hms-btn-sm" onclick="return confirm('Are you sure you want to cancel this appointment?');">Cancel</a>
+                        </div>
+                      <?php else: ?>
+                        <span class="hms-badge hms-badge-neutral">Closed</span>
+                      <?php endif; ?>
+                    </td>
+                  </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php endif; ?>
+        </div>
+      </section>
+
+      <!-- Prescriptions Tab -->
+      <section class="hms-tab-panel" data-hms-panel="prescriptions">
+        <div class="hms-page-header">
+          <div>
+            <h1>Prescription History</h1>
+            <p>All prescriptions issued by Dr. <?php echo e($doctor); ?>.</p>
+          </div>
+        </div>
+
+        <div class="hms-card">
+          <?php if (empty($prescriptions)): ?>
+            <div class="hms-empty">
+              <div class="hms-empty-icon"><i data-lucide="file-text"></i></div>
+              <h4>No prescriptions recorded</h4>
+              <p>Use the Prescribe button on an active appointment to record one.</p>
+            </div>
+          <?php else: ?>
+            <div class="hms-table-wrap">
+              <table class="hms-table">
+                <thead>
+                  <tr>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Appt ID</th>
+                    <th>Date &amp; Time</th>
+                    <th>Disease</th>
+                    <th>Allergy</th>
+                    <th>Prescription</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach ($prescriptions as $row): ?>
+                  <tr>
+                    <td>#<?php echo (int)$row['pid']; ?></td>
+                    <td><strong><?php echo e($row['fname'] . ' ' . $row['lname']); ?></strong></td>
+                    <td>#<?php echo (int)$row['ID']; ?></td>
+                    <td><?php echo e($row['appdate']); ?><br><span style="font-size:12px;color:var(--hms-text-muted);"><?php echo e($row['apptime']); ?></span></td>
+                    <td><?php echo e($row['disease']); ?></td>
+                    <td><?php echo e($row['allergy']); ?></td>
+                    <td><?php echo e($row['prescription']); ?></td>
+                  </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php endif; ?>
+        </div>
+      </section>
+
+      <!-- Profile Tab -->
+      <section class="hms-tab-panel" data-hms-panel="profile">
+        <div class="hms-page-header">
+          <div>
+            <h1>Doctor Profile</h1>
+            <p>Your account information as configured by administration.</p>
+          </div>
+        </div>
+        <div class="hms-card" style="max-width:720px;">
+          <div class="hms-card-body">
+            <div class="hms-profile-grid">
+              <div class="hms-profile-field"><span>Username</span><strong>Dr. <?php echo e($doctor); ?></strong></div>
+              <div class="hms-profile-field"><span>Specialization</span><strong><?php echo e($docProfile['spec'] ?: '—'); ?></strong></div>
+              <div class="hms-profile-field"><span>Email Address</span><strong><?php echo e($docProfile['email'] ?: '—'); ?></strong></div>
+              <div class="hms-profile-field"><span>Consultancy Fees</span><strong>Rs. <?php echo e($docProfile['docFees'] ?: '0'); ?></strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 </div>
-   </div>
-    <!-- Optional JavaScript -->
-    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.11.0/umd/popper.min.js" integrity="sha384-b/U6ypiBEHpOf/4+1nzFpr53nxSS+GLCkfwBdFNTxtclqqenISfwAzpKaMNFNmj4" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/js/bootstrap.min.js" integrity="sha384-h0AbiXch4ZDo7tp9hKZ4TsHbi047NrKGLO3SEJAg45jXxnGIfYzk4Si90RDIqNm1" crossorigin="anonymous"></script>
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/6.10.1/sweetalert2.all.min.js"></script>
-  </body>
-</html>
 
+<?php require __DIR__ . '/include/layout_footer.php'; ?>
