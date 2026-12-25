@@ -44,3 +44,4 @@ $__hmsActive = $activeNav ?? '';
     <a href="index.php#admin-portal" data-jump-portal="admin">Admin Login</a>
   </div>
 </header>
+

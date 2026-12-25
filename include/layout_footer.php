@@ -56,3 +56,4 @@ if (!empty($showPublicFooter)):
 <?php endif; ?>
 </body>
 </html>
+
