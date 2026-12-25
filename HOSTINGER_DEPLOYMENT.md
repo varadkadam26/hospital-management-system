@@ -145,3 +145,4 @@ Legacy demo accounts in `database/hostinger_import.sql` are automatically upgrad
 | Blank PDF or PDF error | Switch PHP version to **8.1** in hPanel → PHP Configuration and confirm `gd` and `mbstring` are enabled. |
 | `Session expired. Please try again.` | Browser blocked cookies or session timed out after 30 minutes; reload the login page and sign in again. |
 | Redirect loop on HTTP→HTTPS | Wait for Hostinger SSL certificate to finish activating in hPanel → Security → SSL. |
+

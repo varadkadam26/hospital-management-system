@@ -52,3 +52,4 @@ Run each test after completing Steps 1–12 of `HOSTINGER_DEPLOYMENT.md`:
 - [ ] **Unauthorized Access**: Opening `admin-panel.php`, `doctor-panel.php`, `admin-panel1.php`, or `prescribe.php` while logged out redirects to login.
 - [ ] **Security Blocks**: Visiting `/config/production.php`, `/config/config.php`, `/include/security.php`, and `/database/hostinger_import.sql` returns `403 Forbidden`.
 - [ ] **Directory Listing**: Visiting `/css/`, `/images/`, `/vendor/` does not list directory contents.
+

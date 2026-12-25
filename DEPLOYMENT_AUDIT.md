@@ -121,3 +121,4 @@ Six existing tables preserved without renaming any tables or columns:
 - **File Uploads:** The application does not accept user file uploads, so no writable upload directory is required.
 - **TCPDF Temp Files:** Uses PHP's system temp directory automatically (`K_PATH_CACHE` auto-detected). No special `chmod` needed on Hostinger.
 - **Important Legacy Note:** Existing demo records in `database/hostinger_import.sql` are preserved cleanly. On first login after deployment, change default credentials immediately.
+

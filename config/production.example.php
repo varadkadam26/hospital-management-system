@@ -27,3 +27,4 @@ return [
     // Session timeout in seconds (default: 1800 = 30 minutes)
     'SESSION_TIMEOUT' => 1800,
 ];
+

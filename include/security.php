@@ -189,3 +189,4 @@ if (!function_exists('hms_update_password_hash')) {
         }
     }
 }
+
