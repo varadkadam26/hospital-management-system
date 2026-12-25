@@ -12,3 +12,4 @@ Options -Indexes
     RewriteEngine On
     RewriteRule ^(config|database|include)/ - [F,L]
 </IfModule>
+
