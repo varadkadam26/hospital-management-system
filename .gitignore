@@ -1,4 +1,5 @@
-# Environment / local overrides
+# Local / Production Secrets (NEVER commit real credentials)
+config/production.php
 .env
 *.local.php
 
@@ -16,4 +17,3 @@ error_log
 .idea/
 *.swp
 *.swo
-

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/include/security.php'; hms_start_session(); ?>
 <?php
 include("header.php");
 ?>
@@ -82,6 +83,7 @@ include("header.php");
                 <br>
               <h3 style="margin-top: 10%">Patient Login</h3><br>
               <form class="form-group" method="POST" action="func.php">
+<?php echo hms_csrf_field(); ?>
                 <div class="row" style="margin-top: 10%">
                   <div class="col-md-4"><label>Email-ID: </label></div>
                   <div class="col-md-8"><input type="text" name="email" class="form-control" placeholder="enter email ID" required/></div><br><br>

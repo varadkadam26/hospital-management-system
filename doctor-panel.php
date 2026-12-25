@@ -1,16 +1,31 @@
-<!DOCTYPE html>
-<?php 
+<?php
 include('func1.php');
 require_once __DIR__ . '/config/config.php';
+hms_require_role('doctor');
+?>
+<!DOCTYPE html>
+<?php
 $doctor = $_SESSION['dname'];
 if(isset($_GET['cancel']))
   {
-    $appid = mysqli_real_escape_string($con, $_GET['ID']);
-    $query = mysqli_query($con, "UPDATE appointmenttb SET doctorStatus='0' WHERE ID='$appid'");
+    $appid = isset($_GET['ID']) ? (int)$_GET['ID'] : 0;
+    $cStmt = mysqli_prepare($con, "UPDATE appointmenttb SET doctorStatus = 0 WHERE ID = ? AND doctor = ?");
+    $query = false;
+    if ($cStmt) {
+      mysqli_stmt_bind_param($cStmt, "is", $appid, $doctor);
+      $query = mysqli_stmt_execute($cStmt);
+      mysqli_stmt_close($cStmt);
+    }
     if($query)
     {
       require_once __DIR__ . '/include/mail.php';
-      $q = mysqli_query($con, "SELECT email FROM appointmenttb WHERE ID='$appid' LIMIT 1");
+      $qStmt = mysqli_prepare($con, "SELECT email FROM appointmenttb WHERE ID = ? AND doctor = ? LIMIT 1");
+      $q = false;
+      if ($qStmt) {
+        mysqli_stmt_bind_param($qStmt, "is", $appid, $doctor);
+        mysqli_stmt_execute($qStmt);
+        $q = mysqli_stmt_get_result($qStmt);
+      }
       if($q && ($row = mysqli_fetch_assoc($q)) && !empty($row['email'])) {
         sendMail(
           $row['email'],
@@ -190,8 +205,10 @@ if(isset($_GET['cancel']))
                     require_once __DIR__ . '/config/config.php';
                     global $con;
                     $dname = $_SESSION['dname'];
-                    $query = "select pid,ID,fname,lname,gender,email,contact,appdate,apptime,userStatus,doctorStatus from appointmenttb where doctor='$dname';";
-                    $result = mysqli_query($con,$query);
+                    $daStmt = mysqli_prepare($con, "SELECT pid, ID, fname, lname, gender, email, contact, appdate, apptime, userStatus, doctorStatus FROM appointmenttb WHERE doctor = ?");
+                    mysqli_stmt_bind_param($daStmt, "s", $dname);
+                    mysqli_stmt_execute($daStmt);
+                    $result = mysqli_stmt_get_result($daStmt);
                     while ($row = mysqli_fetch_array($result)){
                       ?>
                       <tr>
@@ -283,9 +300,10 @@ if(isset($_GET['cancel']))
                     require_once __DIR__ . '/config/config.php';
                     global $con;
 
-                    $query = "select pid,fname,lname,ID,appdate,apptime,disease,allergy,prescription from prestb where doctor='$doctor';";
-                    
-                    $result = mysqli_query($con,$query);
+                    $dpStmt = mysqli_prepare($con, "SELECT pid, fname, lname, ID, appdate, apptime, disease, allergy, prescription FROM prestb WHERE doctor = ?");
+                    mysqli_stmt_bind_param($dpStmt, "s", $doctor);
+                    mysqli_stmt_execute($dpStmt);
+                    $result = mysqli_stmt_get_result($dpStmt);
                     if(!$result){
                       echo mysqli_error($con);
                     }

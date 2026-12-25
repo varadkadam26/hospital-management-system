@@ -1,8 +1,11 @@
-<!DOCTYPE html>
-<?php 
-include('func.php');  
+<?php
+include('func.php');
 include('newfunc.php');
 require_once __DIR__ . '/config/config.php';
+hms_require_role('patient', 'index1.php');
+?>
+<!DOCTYPE html>
+<?php
 
 
   $pid = $_SESSION['pid'];
@@ -39,10 +42,20 @@ if(isset($_POST['app-submit']))
 	
   if(date("Y-m-d",$appdate1)>=$cur_date){
     if((date("Y-m-d",$appdate1)==$cur_date and date("H:i:s",$apptime1)>$cur_time) or date("Y-m-d",$appdate1)>$cur_date) {
-      $check_query = mysqli_query($con,"select apptime from appointmenttb where doctor='$doctor' and appdate='$appdate' and apptime='$apptime'");
+      $chkStmt = mysqli_prepare($con, "SELECT apptime FROM appointmenttb WHERE doctor = ? AND appdate = ? AND apptime = ? LIMIT 1");
+      mysqli_stmt_bind_param($chkStmt, "sss", $doctor, $appdate, $apptime);
+      mysqli_stmt_execute($chkStmt);
+      $check_query = mysqli_stmt_get_result($chkStmt);
+      $slotTaken = $check_query ? mysqli_num_rows($check_query) : 0;
+      mysqli_stmt_close($chkStmt);
 
-        if(mysqli_num_rows($check_query)==0){
-          $query=mysqli_query($con,"insert into appointmenttb(pid,fname,lname,gender,email,contact,doctor,docFees,appdate,apptime,userStatus,doctorStatus) values($pid,'$fname','$lname','$gender','$email','$contact','$doctor','$docFees','$appdate','$apptime','1','1')");
+        if($slotTaken==0){
+          $insStmt = mysqli_prepare($con, "INSERT INTO appointmenttb (pid, fname, lname, gender, email, contact, doctor, docFees, appdate, apptime, userStatus, doctorStatus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1)");
+          $pidInt = (int)$pid;
+          $feesInt = (int)$docFees;
+          mysqli_stmt_bind_param($insStmt, "issssssiss", $pidInt, $fname, $lname, $gender, $email, $contact, $doctor, $feesInt, $appdate, $apptime);
+          $query = mysqli_stmt_execute($insStmt);
+          mysqli_stmt_close($insStmt);
 
           if($query)
           {
@@ -68,7 +81,15 @@ if(isset($_POST['app-submit']))
 
 if(isset($_GET['cancel']))
   {
-    $query=mysqli_query($con,"update appointmenttb set userStatus='0' where ID = '".$_GET['ID']."'");
+    $cancelId = isset($_GET['ID']) ? (int)$_GET['ID'] : 0;
+    $cancelPid = (int)$pid;
+    $cStmt = mysqli_prepare($con, "UPDATE appointmenttb SET userStatus = 0 WHERE ID = ? AND pid = ?");
+    $query = false;
+    if ($cStmt) {
+      mysqli_stmt_bind_param($cStmt, "ii", $cancelId, $cancelPid);
+      $query = mysqli_stmt_execute($cStmt);
+      mysqli_stmt_close($cStmt);
+    }
     if($query)
     {
       echo "<script>alert('Your appointment successfully cancelled');</script>";
@@ -79,22 +100,28 @@ function generate_bill(){
   global $con;
   $pid = $_SESSION['pid'];
   $output='';
-  $query=mysqli_query($con,"select p.pid,p.ID,p.fname,p.lname,p.doctor,p.appdate,p.apptime,p.disease,p.allergy,p.prescription,a.docFees from prestb p inner join appointmenttb a on p.ID=a.ID and p.pid = '$pid' and p.ID = '".$_GET['ID']."'");
-  while($row = mysqli_fetch_array($query)){
-    $output .= '
-    <label> Patient ID : </label>'.$row["pid"].'<br/><br/>
-    <label> Appointment ID : </label>'.$row["ID"].'<br/><br/>
-    <label> Patient Name : </label>'.$row["fname"].' '.$row["lname"].'<br/><br/>
-    <label> Doctor Name : </label>'.$row["doctor"].'<br/><br/>
-    <label> Appointment Date : </label>'.$row["appdate"].'<br/><br/>
-    <label> Appointment Time : </label>'.$row["apptime"].'<br/><br/>
-    <label> Disease : </label>'.$row["disease"].'<br/><br/>
-    <label> Allergies : </label>'.$row["allergy"].'<br/><br/>
-    <label> Prescription : </label>'.$row["prescription"].'<br/><br/>
-    <label> Fees Paid : </label>'.$row["docFees"].'<br/>
-    
-    ';
-
+  $billId = isset($_GET['ID']) ? (int)$_GET['ID'] : 0;
+  $billPid = (int)$pid;
+  $bStmt = mysqli_prepare($con, "SELECT p.pid, p.ID, p.fname, p.lname, p.doctor, p.appdate, p.apptime, p.disease, p.allergy, p.prescription, a.docFees FROM prestb p INNER JOIN appointmenttb a ON p.ID = a.ID WHERE p.pid = ? AND p.ID = ?");
+  if ($bStmt) {
+    mysqli_stmt_bind_param($bStmt, "ii", $billPid, $billId);
+    mysqli_stmt_execute($bStmt);
+    $query = mysqli_stmt_get_result($bStmt);
+    while($query && ($row = mysqli_fetch_assoc($query))){
+      $output .= '
+      <label> Patient ID : </label>'.e($row["pid"]).'<br/><br/>
+      <label> Appointment ID : </label>'.e($row["ID"]).'<br/><br/>
+      <label> Patient Name : </label>'.e($row["fname"]).' '.e($row["lname"]).'<br/><br/>
+      <label> Doctor Name : </label>'.e($row["doctor"]).'<br/><br/>
+      <label> Appointment Date : </label>'.e($row["appdate"]).'<br/><br/>
+      <label> Appointment Time : </label>'.e($row["apptime"]).'<br/><br/>
+      <label> Disease : </label>'.e($row["disease"]).'<br/><br/>
+      <label> Allergies : </label>'.e($row["allergy"]).'<br/><br/>
+      <label> Prescription : </label>'.e($row["prescription"]).'<br/><br/>
+      <label> Fees Paid : </label>'.e($row["docFees"]).'<br/>
+      ';
+    }
+    mysqli_stmt_close($bStmt);
   }
   
   return $output;
@@ -463,8 +490,11 @@ function get_specs(){
                     require_once __DIR__ . '/config/config.php';
                     global $con;
 
-                    $query = "select ID,doctor,docFees,appdate,apptime,userStatus,doctorStatus from appointmenttb where fname ='$fname' and lname='$lname';";
-                    $result = mysqli_query($con,$query);
+                    $aStmt = mysqli_prepare($con, "SELECT ID, doctor, docFees, appdate, apptime, userStatus, doctorStatus FROM appointmenttb WHERE pid = ?");
+                    $pidInt = (int)$pid;
+                    mysqli_stmt_bind_param($aStmt, "i", $pidInt);
+                    mysqli_stmt_execute($aStmt);
+                    $result = mysqli_stmt_get_result($aStmt);
                     while ($row = mysqli_fetch_array($result)){
               
                       #$fname = $row['fname'];
@@ -539,9 +569,11 @@ function get_specs(){
                     require_once __DIR__ . '/config/config.php';
                     global $con;
 
-                    $query = "select doctor,ID,appdate,apptime,disease,allergy,prescription from prestb where pid='$pid';";
-                    
-                    $result = mysqli_query($con,$query);
+                    $pStmt = mysqli_prepare($con, "SELECT doctor, ID, appdate, apptime, disease, allergy, prescription FROM prestb WHERE pid = ?");
+                    $pidInt = (int)$pid;
+                    mysqli_stmt_bind_param($pStmt, "i", $pidInt);
+                    mysqli_stmt_execute($pStmt);
+                    $result = mysqli_stmt_get_result($pStmt);
                     if(!$result){
                       echo mysqli_error($con);
                     }

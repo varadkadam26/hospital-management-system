@@ -1,15 +1,40 @@
-# Hostinger / Apache Configuration for Hospital Management System
+# Hostinger Shared Hosting (Apache) Configuration
+# Hospital Management System
 
 DirectoryIndex index.php
 Options -Indexes
 
-# Block direct HTTP access to sensitive files and directories
-<FilesMatch "\.(sql|env|log|md)$">
-    Require all denied
-</FilesMatch>
-
+# Force HTTPS redirection (compatible with Hostinger SSL / proxy headers)
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Block direct HTTP access to sensitive directories
     RewriteRule ^(config|database|include)/ - [F,L]
 </IfModule>
 
+# Block direct HTTP access to SQL, Markdown, environment, and log files
+<FilesMatch "\.(sql|md|env|log|ini|bak|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Basic security headers (supported on Hostinger shared hosting)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Safe production PHP error handling (errors logged, never shown publicly)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>

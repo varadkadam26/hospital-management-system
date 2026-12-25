@@ -1,8 +1,10 @@
-<!DOCTYPE html>
-<?php 
+<?php
 require_once __DIR__ . '/config/config.php';
-
 include('newfunc.php');
+hms_require_role('admin');
+?>
+<!DOCTYPE html>
+<?php
 
 if(isset($_POST['docsub']))
 {
@@ -11,8 +13,15 @@ if(isset($_POST['docsub']))
   $demail=$_POST['demail'];
   $spec=$_POST['special'];
   $docFees=$_POST['docFees'];
-  $query="insert into doctb(username,password,email,spec,docFees)values('$doctor','$dpassword','$demail','$spec','$docFees')";
-  $result=mysqli_query($con,$query);
+  $hashedDocPass = password_hash($dpassword, PASSWORD_DEFAULT);
+  $feesInt = (int)$docFees;
+  $addStmt = mysqli_prepare($con, "INSERT INTO doctb (username, password, email, spec, docFees) VALUES (?, ?, ?, ?, ?)");
+  $result = false;
+  if ($addStmt) {
+    mysqli_stmt_bind_param($addStmt, "ssssi", $doctor, $hashedDocPass, $demail, $spec, $feesInt);
+    $result = mysqli_stmt_execute($addStmt);
+    mysqli_stmt_close($addStmt);
+  }
   if($result)
     {
       echo "<script>alert('Doctor added successfully!');</script>";
@@ -23,8 +32,13 @@ if(isset($_POST['docsub']))
 if(isset($_POST['docsub1']))
 {
   $demail=$_POST['demail'];
-  $query="delete from doctb where email='$demail';";
-  $result=mysqli_query($con,$query);
+  $delStmt = mysqli_prepare($con, "DELETE FROM doctb WHERE email = ?");
+  $result = false;
+  if ($delStmt) {
+    mysqli_stmt_bind_param($delStmt, "s", $demail);
+    $result = mysqli_stmt_execute($delStmt);
+    mysqli_stmt_close($delStmt);
+  }
   if($result)
     {
       echo "<script>alert('Doctor removed successfully!');</script>";

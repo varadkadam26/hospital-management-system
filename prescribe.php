@@ -1,6 +1,9 @@
-<!DOCTYPE html>
 <?php
 include('func1.php');
+hms_require_role('doctor');
+?>
+<!DOCTYPE html>
+<?php
 $pid='';
 $ID='';
 $appdate='';
@@ -30,7 +33,15 @@ if(isset($_POST['prescribe']) && isset($_POST['pid']) && isset($_POST['ID']) && 
   $ID = $_POST['ID'];
   $prescription = $_POST['prescription'];
   
-  $query=mysqli_query($con,"insert into prestb(doctor,pid,ID,fname,lname,appdate,apptime,disease,allergy,prescription) values ('$doctor','$pid','$ID','$fname','$lname','$appdate','$apptime','$disease','$allergy','$prescription')");
+  $stmt = mysqli_prepare($con, "INSERT INTO prestb (doctor, pid, ID, fname, lname, appdate, apptime, disease, allergy, prescription) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $query = false;
+    if ($stmt && hms_verify_csrf()) {
+      $pidInt = (int)$pid;
+      $idInt = (int)$ID;
+      mysqli_stmt_bind_param($stmt, "siisssssss", $doctor, $pidInt, $idInt, $fname, $lname, $appdate, $apptime, $disease, $allergy, $prescription);
+      $query = mysqli_stmt_execute($stmt);
+      mysqli_stmt_close($stmt);
+    }
     if($query)
     {
       echo "<script>alert('Prescribed successfully!');</script>";
@@ -115,6 +126,7 @@ if(isset($_POST['prescribe']) && isset($_POST['pid']) && isset($_POST['ID']) && 
 
    <div class="tab-pane" id="list-pres" role="tabpanel" aria-labelledby="list-pres-list">
         <form class="form-group" name="prescribeform" method="post" action="prescribe.php">
+<?php echo hms_csrf_field(); ?>
         
           <div class="row">
                   <div class="col-md-4"><label>Disease:</label></div>

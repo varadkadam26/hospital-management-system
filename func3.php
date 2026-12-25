@@ -1,52 +1,33 @@
 <?php
-session_start();
 require_once __DIR__ . '/config/config.php';
-if(isset($_POST['adsub'])){
-	$username=$_POST['username1'];
-	$password=$_POST['password2'];
-	$query="select * from admintb where username='$username' and password='$password';";
-	$result=mysqli_query($con,$query);
-	if(mysqli_num_rows($result)==1)
-	{
-		$_SESSION['username']=$username;
-		header("Location:admin-panel1.php");
-	}
-	else
-		// header("Location:error2.php");
-		echo("<script>alert('Invalid Username or Password. Try Again!');
-          window.location.href = 'index.php';</script>");
-}
-if(isset($_POST['update_data']))
-{
-	$contact=$_POST['contact'];
-	$status=$_POST['status'];
-	$query="update appointmenttb set payment='$status' where contact='$contact';";
-	$result=mysqli_query($con,$query);
-	if($result)
-		header("Location:updated.php");
-}
+require_once __DIR__ . '/include/security.php';
+hms_start_session();
 
+if (isset($_POST['adsub'])) {
+    if (!hms_verify_csrf()) {
+        echo "<script>alert('Session expired. Please try again.'); window.location.href = 'index.php';</script>";
+        exit;
+    }
 
+    $username = trim((string)($_POST['username1'] ?? ''));
+    $password = (string)($_POST['password2'] ?? '');
 
+    $stmt = mysqli_prepare($con, 'SELECT username, password FROM admintb WHERE username = ? LIMIT 1');
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, 's', $username);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $row = $result ? mysqli_fetch_assoc($result) : null;
+        mysqli_stmt_close($stmt);
 
-function display_docs()
-{
-	global $con;
-	$query="select * from doctb";
-	$result=mysqli_query($con,$query);
-	while($row=mysqli_fetch_array($result))
-	{
-		$name=$row['name'];
-		# echo'<option value="" disabled selected>Select Doctor</option>';
-		echo '<option value="'.$name.'">'.$name.'</option>';
-	}
-}
+        if ($row && hms_verify_and_upgrade_password($con, 'admintb', 'username', (string)$row['username'], 's', $password, (string)$row['password'], false)) {
+            hms_login_regenerate('admin');
+            $_SESSION['username'] = $row['username'];
+            header('Location: admin-panel1.php');
+            exit;
+        }
+    }
 
-if(isset($_POST['doc_sub']))
-{
-	$name=$_POST['name'];
-	$query="insert into doctb(name)values('$name')";
-	$result=mysqli_query($con,$query);
-	if($result)
-		header("Location:adddoc.php");
+    echo "<script>alert('Invalid Username or Password. Try Again!'); window.location.href = 'index.php';</script>";
+    exit;
 }
