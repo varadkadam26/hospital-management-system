@@ -119,7 +119,7 @@ require __DIR__ . '/include/layout_head.php';
   <aside class="hms-sidebar" id="hmsSidebar" aria-label="Admin navigation">
     <div class="hms-sidebar-brand">
       <a class="hms-brand" href="index.php">
-        <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+        <span class="hms-wordmark-bars" aria-hidden="true"><span></span><span></span></span>
         <span>Global Hospitals</span>
       </a>
       <button type="button" class="hms-sidebar-close" id="hmsSidebarClose" aria-label="Close menu">
@@ -188,28 +188,28 @@ require __DIR__ . '/include/layout_head.php';
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Total Patients</div>
-              <div class="hms-stat-value"><?php echo count($patients); ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo count($patients); ?>\"><?php echo count($patients); ?></div>
             </div>
             <span class="hms-stat-icon primary"><i data-lucide="users"></i></span>
           </div>
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Total Doctors</div>
-              <div class="hms-stat-value"><?php echo count($doctors); ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo count($doctors); ?>\"><?php echo count($doctors); ?></div>
             </div>
             <span class="hms-stat-icon teal"><i data-lucide="stethoscope"></i></span>
           </div>
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Total Appointments</div>
-              <div class="hms-stat-value"><?php echo count($appointments); ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo count($appointments); ?>\"><?php echo count($appointments); ?></div>
             </div>
             <span class="hms-stat-icon warning"><i data-lucide="calendar"></i></span>
           </div>
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Active Appointments</div>
-              <div class="hms-stat-value"><?php echo $activeApps; ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo $activeApps; ?>\"><?php echo $activeApps; ?></div>
             </div>
             <span class="hms-stat-icon success"><i data-lucide="calendar-check"></i></span>
           </div>
@@ -609,8 +609,8 @@ document.addEventListener('DOMContentLoaded', function () {
         datasets: [{
           label: 'Appointments',
           data: <?php echo json_encode($trendValues); ?>,
-          backgroundColor: '#0F9D91',
-          borderRadius: 6,
+          backgroundColor: '#168F83',
+          borderRadius: 3,
           maxBarThickness: 36
         }]
       },
@@ -619,7 +619,7 @@ document.addEventListener('DOMContentLoaded', function () {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#E5EDF1' } },
+          y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#E5EAE7' } },
           x: { grid: { display: false } }
         }
       }
@@ -634,7 +634,7 @@ document.addEventListener('DOMContentLoaded', function () {
         labels: ['Active', 'Cancelled by Patient', 'Cancelled by Doctor'],
         datasets: [{
           data: [<?php echo (int)$activeApps; ?>, <?php echo (int)$cancelledByPat; ?>, <?php echo (int)$cancelledByDoc; ?>],
-          backgroundColor: ['#16A37A', '#E9A23B', '#DC5555'],
+          backgroundColor: ['#168F83', '#B87D28', '#C44848'],
           borderWidth: 0
         }]
       },

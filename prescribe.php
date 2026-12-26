@@ -62,7 +62,7 @@ require __DIR__ . '/include/layout_head.php';
   <aside class="hms-sidebar" id="hmsSidebar" aria-label="Doctor navigation">
     <div class="hms-sidebar-brand">
       <a class="hms-brand" href="index.php">
-        <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+        <span class="hms-wordmark-bars" aria-hidden="true"><span></span><span></span></span>
         <span>Global Hospitals</span>
       </a>
     </div>

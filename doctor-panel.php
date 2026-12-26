@@ -91,7 +91,7 @@ require __DIR__ . '/include/layout_head.php';
   <aside class="hms-sidebar" id="hmsSidebar" aria-label="Doctor navigation">
     <div class="hms-sidebar-brand">
       <a class="hms-brand" href="index.php">
-        <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+        <span class="hms-wordmark-bars" aria-hidden="true"><span></span><span></span></span>
         <span>Global Hospitals</span>
       </a>
       <button type="button" class="hms-sidebar-close" id="hmsSidebarClose" aria-label="Close menu">
@@ -159,28 +159,28 @@ require __DIR__ . '/include/layout_head.php';
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Total Assigned</div>
-              <div class="hms-stat-value"><?php echo count($appointments); ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo count($appointments); ?>\"><?php echo count($appointments); ?></div>
             </div>
             <span class="hms-stat-icon primary"><i data-lucide="calendar"></i></span>
           </div>
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Active Visits</div>
-              <div class="hms-stat-value"><?php echo $activeCount; ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo $activeCount; ?>\"><?php echo $activeCount; ?></div>
             </div>
             <span class="hms-stat-icon success"><i data-lucide="calendar-check"></i></span>
           </div>
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Cancelled</div>
-              <div class="hms-stat-value"><?php echo $cancelledCount; ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo $cancelledCount; ?>\"><?php echo $cancelledCount; ?></div>
             </div>
             <span class="hms-stat-icon danger"><i data-lucide="calendar-x"></i></span>
           </div>
           <div class="hms-stat-card">
             <div>
               <div class="hms-stat-label">Prescriptions Issued</div>
-              <div class="hms-stat-value"><?php echo count($prescriptions); ?></div>
+              <div class=\"hms-stat-value\" data-count-to=\"<?php echo count($prescriptions); ?>\"><?php echo count($prescriptions); ?></div>
             </div>
             <span class="hms-stat-icon teal"><i data-lucide="file-text"></i></span>
           </div>

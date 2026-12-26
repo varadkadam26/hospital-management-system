@@ -1,7 +1,6 @@
 <?php
 /**
  * Shared Public Footer & Script Includes
- * Set $showPublicFooter = true for marketing/auth pages.
  */
 if (!empty($showPublicFooter)):
 ?>
@@ -10,13 +9,13 @@ if (!empty($showPublicFooter)):
     <div class="hms-footer-grid">
       <div>
         <a class="hms-brand" href="index.php">
-          <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+          <span class="hms-wordmark-bars" aria-hidden="true"><span></span><span></span></span>
           <span>Global Hospitals</span>
         </a>
-        <p>Connecting patients, doctors, and healthcare administrators through one seamless digital healthcare platform.</p>
+        <p>A smarter way to manage appointments, healthcare professionals and patient experiences.</p>
       </div>
       <div>
-        <h4>Quick Links</h4>
+        <h4>Navigation</h4>
         <ul>
           <li><a href="index.php">Home</a></li>
           <li><a href="services.html#about">About</a></li>
@@ -30,22 +29,21 @@ if (!empty($showPublicFooter)):
           <li><a href="index1.php">Patient Login</a></li>
           <li><a href="index.php#patient-portal">Patient Registration</a></li>
           <li><a href="index.php#doctor-portal">Doctor Portal</a></li>
-          <li><a href="index.php#admin-portal">Admin Portal</a></li>
+          <li><a href="index.php#admin-portal">Administration Portal</a></li>
         </ul>
       </div>
       <div>
-        <h4>Platform</h4>
+        <h4>Information</h4>
         <ul>
-          <li><a href="contact.html">Contact Support</a></li>
-          <li><a href="services.html#privacy">Privacy Policy</a></li>
-          <li><a href="index.php#features">Features</a></li>
           <li><a href="index.php#how-it-works">How It Works</a></li>
+          <li><a href="services.html#privacy">Privacy Policy</a></li>
+          <li><a href="contact.html">Support Inquiry</a></li>
         </ul>
       </div>
     </div>
     <div class="hms-footer-bottom">
       <span>&copy; <?php echo date('Y'); ?> Global Hospitals. All rights reserved.</span>
-      <span>Secure Healthcare Management Platform</span>
+      <span>Healthcare Management Platform</span>
     </div>
   </div>
 </footer>
@@ -56,4 +54,3 @@ if (!empty($showPublicFooter)):
 <?php endif; ?>
 </body>
 </html>
-

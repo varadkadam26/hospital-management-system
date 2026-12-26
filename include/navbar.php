@@ -1,14 +1,13 @@
 <?php
 /**
- * Shared Public Navigation Bar
- * Set $activeNav = 'home' | 'services' | 'contact' | 'patient'
+ * Shared Public Navigation Bar — Architectural Typographic Wordmark
  */
 $__hmsActive = $activeNav ?? '';
 ?>
 <header class="hms-nav">
   <div class="hms-container hms-nav-inner">
-    <a class="hms-brand" href="index.php">
-      <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+    <a class="hms-brand" href="index.php" aria-label="Global Hospitals Home">
+      <span class="hms-wordmark-bars" aria-hidden="true"><span></span><span></span></span>
       <span>Global Hospitals</span>
     </a>
 
@@ -22,8 +21,8 @@ $__hmsActive = $activeNav ?? '';
     </nav>
 
     <div class="hms-nav-actions">
-      <a href="index.php#doctor-portal" class="hms-btn hms-btn-ghost hms-btn-sm" data-jump-portal="doctor">Doctor</a>
-      <a href="index.php#admin-portal" class="hms-btn hms-btn-ghost hms-btn-sm" data-jump-portal="admin">Admin</a>
+      <a href="index.php#doctor-portal" class="hms-nav-portal-link" data-jump-portal="doctor">Doctor</a>
+      <a href="index.php#admin-portal" class="hms-nav-portal-link" data-jump-portal="admin">Admin</a>
       <a href="index1.php" class="hms-btn hms-btn-outline hms-btn-sm">Patient Login</a>
       <a href="index.php#patient-portal" class="hms-btn hms-btn-primary hms-btn-sm" data-jump-portal="patient">Register</a>
     </div>
@@ -41,7 +40,6 @@ $__hmsActive = $activeNav ?? '';
     <a href="index1.php">Patient Login</a>
     <a href="index.php#patient-portal" data-jump-portal="patient">Register as Patient</a>
     <a href="index.php#doctor-portal" data-jump-portal="doctor">Doctor Login</a>
-    <a href="index.php#admin-portal" data-jump-portal="admin">Admin Login</a>
+    <a href="index.php#admin-portal" data-jump-portal="admin">Administration Login</a>
   </div>
 </header>
-

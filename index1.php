@@ -11,34 +11,29 @@ require __DIR__ . '/include/navbar.php';
 ?>
 
 <main class="hms-centered-page">
-  <div class="hms-auth-shell" style="width:100%;">
+  <div class="hms-auth-shell" style="width:100%;max-width:960px;">
     <aside class="hms-auth-aside">
       <div>
-        <h3>Welcome Back</h3>
-        <p>Sign in to your patient dashboard to manage appointments, view prescriptions, and download PDF bills.</p>
+        <span class="hms-kicker" style="color:var(--hms-sage);margin-bottom:12px;">Patient Portal</span>
+        <h3>Welcome Back.</h3>
+        <p>Sign in to manage scheduled appointments, review prescriptions, and download PDF billing summaries.</p>
         <ul class="hms-auth-list">
-          <li><i data-lucide="calendar-check"></i> Book or cancel appointments</li>
-          <li><i data-lucide="file-text"></i> Review digital prescriptions</li>
-          <li><i data-lucide="download"></i> Generate PDF billing summaries</li>
+          <li><i data-lucide="check"></i> Book or cancel appointments</li>
+          <li><i data-lucide="check"></i> View digital prescriptions</li>
+          <li><i data-lucide="check"></i> Download PDF consultation bills</li>
         </ul>
       </div>
-      <div style="margin-top:28px;">
-        <p style="font-size:13px;margin-bottom:10px;">New to Global Hospitals?</p>
-        <a href="index.php#patient-portal" class="hms-btn hms-btn-outline hms-btn-block" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);">
-          Create Patient Account
+      <div style="margin-top:32px;">
+        <p style="font-size:13px;margin-bottom:10px;">New patient?</p>
+        <a href="index.php#patient-portal" class="hms-btn hms-btn-outline hms-btn-block" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);">
+          Create Account
         </a>
       </div>
     </aside>
 
     <div class="hms-auth-body">
-      <div style="margin-bottom:24px;">
-        <span class="hms-eyebrow" style="margin-bottom:10px;">
-          <i data-lucide="user" style="width:13px;height:13px;"></i>
-          Patient Portal
-        </span>
-        <h1 style="font-size:26px;margin-bottom:4px;">Patient Login</h1>
-        <p style="font-size:14px;margin:0;">Enter your registered email address and password.</p>
-      </div>
+      <h1 style="font-size:28px;margin-bottom:6px;">Patient Login</h1>
+      <p style="font-size:14px;margin-bottom:28px;">Enter your registered email address and password.</p>
 
       <form method="POST" action="func.php" data-hms-form>
         <?php echo hms_csrf_field(); ?>
@@ -57,15 +52,15 @@ require __DIR__ . '/include/navbar.php';
           </div>
         </div>
 
-        <button type="submit" id="inputbtn" name="patsub" class="hms-btn hms-btn-primary hms-btn-lg hms-btn-block" style="margin-top:8px;">
-          <i data-lucide="log-in"></i>
+        <button type="submit" id="inputbtn" name="patsub" class="hms-btn hms-btn-primary hms-btn-lg hms-btn-block" style="margin-top:10px;">
           Sign In
+          <i data-lucide="arrow-right" class="arrow-shift"></i>
         </button>
       </form>
 
-      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--hms-border);display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:8px;">
-        <a href="index.php#doctor-portal">Doctor Login</a>
-        <a href="index.php#admin-portal">Admin Login</a>
+      <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--hms-border);display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:12px;">
+        <a href="index.php#doctor-portal">Doctor Portal</a>
+        <a href="index.php#admin-portal">Administration Portal</a>
       </div>
     </div>
   </div>

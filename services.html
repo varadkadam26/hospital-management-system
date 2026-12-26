@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123B52">
+  <meta name="theme-color" content="#102A35">
   <title>About &amp; Services — Global Hospitals</title>
   <link rel="shortcut icon" type="image/png" href="images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
@@ -16,8 +16,8 @@
 <body>
   <header class="hms-nav">
     <div class="hms-container hms-nav-inner">
-      <a class="hms-brand" href="index.php">
-        <span class="hms-brand-mark"><i data-lucide="activity"></i></span>
+      <a class="hms-brand" href="index.php" aria-label="Global Hospitals Home">
+        <span class="hms-wordmark-bars" aria-hidden="true"><span></span><span></span></span>
         <span>Global Hospitals</span>
       </a>
       <nav aria-label="Primary navigation">
@@ -42,7 +42,6 @@
       <a href="services.html">Services</a>
       <a href="contact.html">Contact</a>
       <a href="index1.php">Patient Login</a>
-      <a href="index.php#patient-portal">Register as Patient</a>
     </div>
   </header>
 
@@ -50,68 +49,50 @@
     <section class="hms-hero" id="about">
       <div class="hms-container hms-hero-grid">
         <div>
-          <span class="hms-eyebrow">About Our Platform</span>
-          <h1>Coordinated care across every department.</h1>
+          <span class="hms-kicker">About Global Hospitals</span>
+          <h1>
+            <span class="hms-hero-line"><span>Clinical care,</span></span>
+            <span class="hms-hero-line"><span>thoughtfully coordinated.</span></span>
+          </h1>
           <p class="hms-hero-lead">
-            Global Hospitals brings patients, physicians, and administrative teams together with clear scheduling, structured patient records, and digital prescriptions.
+            A calm digital foundation connecting patients, physicians, and hospital administration without unnecessary complexity.
           </p>
           <div class="hms-hero-actions">
-            <a href="index.php#patient-portal" class="hms-btn hms-btn-primary hms-btn-lg">Book an Appointment</a>
-            <a href="contact.html" class="hms-btn hms-btn-outline hms-btn-lg">Contact Us</a>
+            <a href="index.php#patient-portal" class="hms-btn hms-btn-primary hms-btn-lg">
+              Register as Patient
+              <i data-lucide="arrow-right" class="arrow-shift"></i>
+            </a>
+            <a href="contact.html" class="hms-link-underline">Contact us <i data-lucide="arrow-right"></i></a>
           </div>
         </div>
         <div class="hms-hero-media">
-          <img src="images/hero-healthcare.jpg" alt="Doctors collaborating in a bright modern clinical space">
+          <img src="img/photo/1.jpg" alt="Modern clinical hospital corridor">
         </div>
       </div>
     </section>
 
-    <section class="hms-section">
+    <section class="hms-editorial">
       <div class="hms-container">
-        <div class="hms-section-head">
-          <h2>Core Healthcare Services</h2>
-          <p>Explore the specializations and digital care services supported within the platform.</p>
+        <div class="hms-section-head" data-reveal>
+          <span class="hms-kicker">Departments &amp; Capabilities</span>
+          <h2>Structured services across care teams.</h2>
         </div>
-        <div class="hms-grid-3">
-          <div class="hms-feature-card">
-            <div class="hms-feature-icon"><i data-lucide="stethoscope"></i></div>
-            <h3>General Medicine</h3>
-            <p>Routine consultations, preventive evaluations, and ongoing health monitoring with general practitioners.</p>
-          </div>
-          <div class="hms-feature-card">
-            <div class="hms-feature-icon"><i data-lucide="heart-pulse"></i></div>
-            <h3>Cardiology</h3>
-            <p>Focused cardiac consultations, appointment scheduling, and structured follow-up documentation.</p>
-          </div>
-          <div class="hms-feature-card">
-            <div class="hms-feature-icon"><i data-lucide="brain"></i></div>
-            <h3>Neurology</h3>
-            <p>Specialized neurological care coordinated directly through doctor and patient portals.</p>
-          </div>
-          <div class="hms-feature-card">
-            <div class="hms-feature-icon"><i data-lucide="baby"></i></div>
-            <h3>Pediatrics</h3>
-            <p>Dedicated pediatric appointments and clear prescription records for families.</p>
-          </div>
-          <div class="hms-feature-card">
-            <div class="hms-feature-icon"><i data-lucide="file-text"></i></div>
-            <h3>Digital Prescriptions</h3>
-            <p>Diagnosis, allergy notes, and medication instructions recorded and accessible after each consultation.</p>
-          </div>
-          <div class="hms-feature-card">
-            <div class="hms-feature-icon"><i data-lucide="receipt"></i></div>
-            <h3>PDF Billing Summaries</h3>
-            <p>Download clean consultation and prescription summaries directly from the patient dashboard.</p>
-          </div>
-        </div>
+        <ul class="hms-spread-list" style="max-width:860px;">
+          <li data-reveal><div><strong>General Medicine</strong><p style="margin:4px 0 0;font-size:13.5px;">Routine consultations, preventive evaluations, and ongoing care.</p></div><span>01</span></li>
+          <li data-reveal data-delay="60"><div><strong>Cardiology</strong><p style="margin:4px 0 0;font-size:13.5px;">Cardiac consultations, scheduled follow-ups, and clear documentation.</p></div><span>02</span></li>
+          <li data-reveal data-delay="120"><div><strong>Neurology</strong><p style="margin:4px 0 0;font-size:13.5px;">Specialized neurological care coordinated across patient and doctor portals.</p></div><span>03</span></li>
+          <li data-reveal data-delay="180"><div><strong>Pediatrics</strong><p style="margin:4px 0 0;font-size:13.5px;">Pediatric appointments and accessible prescription histories for families.</p></div><span>04</span></li>
+          <li data-reveal data-delay="240"><div><strong>Digital Prescriptions &amp; PDF Bills</strong><p style="margin:4px 0 0;font-size:13.5px;">Structured diagnosis records and downloadable PDF summaries after visits.</p></div><span>05</span></li>
+        </ul>
       </div>
     </section>
 
-    <section class="hms-section hms-section-alt" id="privacy">
-      <div class="hms-container" style="max-width:780px;">
-        <h2 style="margin-bottom:12px;">Privacy &amp; Data Protection</h2>
-        <p>Patient, doctor, and administrative accounts are protected using hashed passwords, prepared database queries, role-based access controls, session timeouts, and CSRF protection on state-changing forms.</p>
-        <p style="margin-bottom:0;">For inquiries regarding your account or records, please reach out through our <a href="contact.html">Contact page</a>.</p>
+    <section class="hms-editorial hms-editorial-alt" id="privacy">
+      <div class="hms-container" style="max-width:760px;" data-reveal>
+        <span class="hms-kicker">Privacy &amp; Security</span>
+        <h2 style="font-size:28px;margin-bottom:16px;">Protecting patient information.</h2>
+        <p>Account credentials are stored using bcrypt password hashing. Database queries use prepared statements, state-changing forms enforce CSRF tokens, and dashboard sessions enforce role checks with inactivity timeouts.</p>
+        <p style="margin-bottom:0;">For inquiries, reach us through the <a href="contact.html" class="hms-link-underline">Contact page</a>.</p>
       </div>
     </section>
   </main>

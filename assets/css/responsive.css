@@ -1,121 +1,85 @@
 /* ============================================================================
-   Global Hospitals — Mobile-First Responsive Overrides (responsive.css)
-   Tested breakpoints: 360, 390, 430, 768, 1024, 1366, 1920
+   GLOBAL HOSPITALS — Mobile-First Responsive Layer (responsive.css)
    ============================================================================ */
 
 @media (max-width: 1120px) {
   .hms-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .hms-charts-grid {
-    grid-template-columns: 1fr;
-  }
-  .hms-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  .hms-stat-card:nth-child(2) { border-right: none; }
+  .hms-stat-card:nth-child(1),
+  .hms-stat-card:nth-child(2) { border-bottom: 1px solid var(--hms-border); }
+  .hms-charts-grid { grid-template-columns: 1fr; }
+  .hms-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 0; }
 }
 
 @media (max-width: 960px) {
-  .hms-hero-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .hms-grid-3,
-  .hms-quick-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hms-trust-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .hms-hero-grid,
+  .hms-spread,
   .hms-auth-shell {
     grid-template-columns: 1fr;
+    gap: 36px;
   }
-  .hms-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hms-nav-links,
-  .hms-nav-actions {
-    display: none;
-  }
-  .hms-menu-toggle {
-    display: inline-flex;
-  }
+  .hms-spread.reverse .hms-spread-media { order: 0; }
+  .hms-hero-media img { aspect-ratio: 4 / 3; }
+  .hms-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hms-index-item { padding: 20px 16px; }
+  .hms-index-item:nth-child(2) { border-right: none; }
+  .hms-index-item:nth-child(1),
+  .hms-index-item:nth-child(2) { border-bottom: 1px solid var(--hms-border); }
+  .hms-index-item:first-child { padding-left: 16px; }
+  .hms-quick-grid { grid-template-columns: 1fr; }
+  .hms-quick-card { border-right: none; border-bottom: 1px solid var(--hms-border); }
+  .hms-quick-card:last-child { border-bottom: none; }
+  .hms-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  /* Collapsible mobile dashboard sidebar */
-  .hms-sidebar {
-    transform: translateX(-100%);
-  }
-  .hms-sidebar.open {
-    transform: translateX(0);
-    box-shadow: var(--hms-shadow-lg);
-  }
+  .hms-nav-links,
+  .hms-nav-actions { display: none; }
+  .hms-menu-toggle { display: inline-flex; }
+
+  .hms-sidebar { transform: translateX(-100%); }
+  .hms-sidebar.open { transform: translateX(0); box-shadow: var(--hms-shadow-lg); }
   .hms-sidebar-close,
-  .hms-sidebar-toggle {
-    display: inline-flex;
-  }
-  .hms-main {
-    margin-left: 0;
-  }
+  .hms-sidebar-toggle { display: inline-flex; }
+  .hms-main { margin-left: 0; }
 }
 
 @media (max-width: 640px) {
-  .hms-container {
-    padding: 0 16px;
-  }
-  .hms-hero {
-    padding: 40px 0 48px;
-  }
-  .hms-section {
-    padding: 44px 0;
-  }
+  .hms-container { padding: 0 20px; }
+  .hms-hero { padding: 40px 0 56px; }
+  .hms-editorial,
+  .hms-journey,
+  .hms-section { padding: 56px 0; }
   .hms-form-row,
-  .hms-grid-3,
-  .hms-grid-2,
-  .hms-quick-grid,
   .hms-stats-grid,
-  .hms-trust-grid,
-  .hms-steps,
+  .hms-index-grid,
+  .hms-rail,
   .hms-profile-grid,
   .hms-footer-grid {
     grid-template-columns: 1fr;
   }
-  .hms-topbar {
-    padding: 0 16px;
+  .hms-stat-card {
+    border-right: none;
+    border-bottom: 1px solid var(--hms-border);
   }
-  .hms-user-name {
-    display: none;
+  .hms-stat-card:last-child { border-bottom: none; }
+  .hms-index-item {
+    border-right: none;
+    border-bottom: 1px solid var(--hms-border);
+    padding: 18px 0;
   }
-  .hms-user-chip {
-    padding: 4px;
-  }
-  .hms-content {
-    padding: 18px 16px;
-  }
+  .hms-index-item:first-child { padding-left: 0; }
+  .hms-index-item:last-child { border-bottom: none; }
+  .hms-topbar { padding: 0 18px; }
+  .hms-user-name { display: none; }
+  .hms-user-chip { padding: 4px; }
+  .hms-content { padding: 20px 16px; }
   .hms-card-header,
   .hms-card-body,
   .hms-auth-body,
-  .hms-auth-aside {
-    padding: 18px;
-  }
-  .hms-hero-actions .hms-btn {
-    width: 100%;
-  }
-  .hms-search-form {
-    max-width: 100%;
-    width: 100%;
-  }
-  .hms-portal-tabs {
-    display: flex;
-    width: 100%;
-  }
-  .hms-portal-tab {
-    flex: 1;
-    justify-content: center;
-    padding: 9px 10px;
-    font-size: 13px;
-  }
-  .hms-stat-value {
-    font-size: 24px;
-  }
+  .hms-auth-aside { padding: 22px 18px; }
+  .hms-hero-actions { gap: 16px; }
+  .hms-search-form { max-width: 100%; }
+  .hms-portal-tabs { gap: 18px; }
+  .hms-stat-value { font-size: 26px; }
 }
-
