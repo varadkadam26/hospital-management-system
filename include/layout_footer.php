@@ -48,9 +48,9 @@ if (!empty($showPublicFooter)):
   </div>
 </footer>
 <?php endif; ?>
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js?v=<?php echo is_file(dirname(__DIR__) . '/assets/js/main.js') ? filemtime(dirname(__DIR__) . '/assets/js/main.js') : '1'; ?>" defer></script>
 <?php if (!empty($isDashboard)): ?>
-<script src="assets/js/dashboard.js" defer></script>
+<script src="assets/js/dashboard.js?v=<?php echo is_file(dirname(__DIR__) . '/assets/js/dashboard.js') ? filemtime(dirname(__DIR__) . '/assets/js/dashboard.js') : '1'; ?>" defer></script>
 <?php endif; ?>
 </body>
 </html>

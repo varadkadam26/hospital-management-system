@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { passive: true });
   }
 
-  // Scroll-triggered reveals via IntersectionObserver
+  // Scroll-triggered reveals via IntersectionObserver (low threshold + safety sweep)
   var revealEls = document.querySelectorAll('[data-reveal], [data-reveal-clip]');
   if (revealEls.length > 0) {
     if (reducedMotion || !('IntersectionObserver' in window)) {
@@ -62,8 +62,18 @@ document.addEventListener('DOMContentLoaded', function () {
             io.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.14, rootMargin: '0px 0px -40px 0px' });
+      }, { threshold: 0.04, rootMargin: '0px 0px -20px 0px' });
       revealEls.forEach(function (el) { io.observe(el); });
+
+      // Ensure above-the-fold or missed elements never stay hidden
+      setTimeout(function () {
+        revealEls.forEach(function (el) {
+          var rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight + 60) {
+            el.classList.add('in-view');
+          }
+        });
+      }, 650);
     }
   }
 

@@ -708,11 +708,12 @@ p {
 
 .hms-hero-media img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 16 / 11;
   object-fit: cover;
-  transform: scale(1.06);
+  object-position: 50% 18%;
+  transform: scale(1.05);
   will-change: transform;
-  animation: hmsImageSettle 1400ms var(--hms-ease-expo) 220ms forwards;
+  animation: hmsImageSettle 1400ms var(--hms-ease-expo) 200ms forwards;
 }
 
 @keyframes hmsImageSettle {
@@ -902,24 +903,24 @@ p {
   margin: 0;
 }
 
-/* ── Scroll Reveal Engine ──────────────────────────────────────────────── */
-[data-reveal] {
+/* ── Scroll Reveal Engine (progressive enhancement via .hms-js) ────────── */
+.hms-js [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 760ms var(--hms-ease-expo), transform 760ms var(--hms-ease-expo);
+  transform: translateY(20px);
+  transition: opacity 720ms var(--hms-ease-expo), transform 720ms var(--hms-ease-expo);
 }
 
-[data-reveal].in-view {
+.hms-js [data-reveal].in-view {
   opacity: 1;
   transform: translateY(0);
 }
 
-[data-reveal-clip] {
+.hms-js [data-reveal-clip] {
   clip-path: inset(0 0 100% 0);
-  transition: clip-path 920ms var(--hms-ease-expo);
+  transition: clip-path 900ms var(--hms-ease-expo);
 }
 
-[data-reveal-clip].in-view {
+.hms-js [data-reveal-clip].in-view {
   clip-path: inset(0 0 0 0);
 }
 

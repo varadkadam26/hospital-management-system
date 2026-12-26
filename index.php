@@ -2,7 +2,7 @@
 require_once __DIR__ . '/include/security.php';
 hms_start_session();
 
-$pageTitle = 'Global Hospitals — Better Care. Connected Healthcare.';
+$pageTitle = 'Global Hospitals — Healthcare, thoughtfully connected.';
 $activeNav = 'home';
 $showPublicFooter = true;
 $timedOut = isset($_GET['timeout']);
@@ -27,11 +27,11 @@ require __DIR__ . '/include/navbar.php';
       <div>
         <span class="hms-kicker">Global Hospitals Platform</span>
         <h1>
-          <span class="hms-hero-line"><span>Better Care.</span></span>
-          <span class="hms-hero-line"><span>Connected Healthcare.</span></span>
+          <span class="hms-hero-line"><span>Healthcare,</span></span>
+          <span class="hms-hero-line"><span>thoughtfully connected.</span></span>
         </h1>
         <p class="hms-hero-lead">
-          A smarter way to manage appointments, healthcare professionals and patient experiences.
+          One connected platform for patients, doctors and healthcare teams to manage care with clarity and confidence.
         </p>
         <div class="hms-hero-actions">
           <a href="#patient-portal" class="hms-btn hms-btn-primary hms-btn-lg" data-jump-portal="patient">
