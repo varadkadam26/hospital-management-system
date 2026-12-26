@@ -11,7 +11,7 @@ $__hmsChart = !empty($useCharts);
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102A35">
   <title><?php echo htmlspecialchars($__hmsTitle, ENT_QUOTES, 'UTF-8'); ?></title>
   <link rel="shortcut icon" type="image/png" href="images/favicon.png">

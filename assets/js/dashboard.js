@@ -9,11 +9,27 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!sidebar) return;
     sidebar.classList.toggle('open', open);
     if (backdrop) backdrop.classList.toggle('open', open);
+    // Lock background scrolling when mobile drawer is open
+    document.body.style.overflow = (open && window.innerWidth <= 960) ? 'hidden' : '';
   };
 
   if (openBtn) openBtn.addEventListener('click', function () { setSidebar(true); });
   if (closeBtn) closeBtn.addEventListener('click', function () { setSidebar(false); });
   if (backdrop) backdrop.addEventListener('click', function () { setSidebar(false); });
+
+  // Close drawer with Escape key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar && sidebar.classList.contains('open')) {
+      setSidebar(false);
+    }
+  });
+
+  // Reset body overflow when resizing up to desktop
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 960) {
+      document.body.style.overflow = '';
+    }
+  }, { passive: true });
 
   // Dashboard tab navigation with URL hash persistence
   var navButtons = document.querySelectorAll('[data-hms-tab]');
@@ -51,17 +67,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // Quick-action jump buttons
   document.querySelectorAll('[data-hms-goto]').forEach(function (el) {
     el.addEventListener('click', function () {
       activateTab(el.getAttribute('data-hms-goto'));
     });
   });
 
-  // Restore tab from hash on page load
   var initialHash = window.location.hash.replace('#', '');
   if (initialHash) {
     activateTab(initialHash);
   }
 });
-

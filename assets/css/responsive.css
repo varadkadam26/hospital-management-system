@@ -1,7 +1,26 @@
 /* ============================================================================
-   GLOBAL HOSPITALS — Mobile-First Responsive Layer (responsive.css)
+   GLOBAL HOSPITALS — Mobile-First Responsive & Touch Layer (responsive.css)
+   Targets: 360px, 390px, 430px, 768px, 1024px, 1366px, 1920px
    ============================================================================ */
 
+/* Prevent any accidental horizontal overflow across all viewports */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.hms-hero-grid > *,
+.hms-spread > *,
+.hms-auth-shell > *,
+.hms-stats-grid > *,
+.hms-charts-grid > *,
+.hms-quick-grid > *,
+.hms-index-grid > *,
+.hms-rail > * {
+  min-width: 0;
+}
+
+/* Tablet Landscape / Small Laptop (<= 1120px) */
 @media (max-width: 1120px) {
   .hms-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10,18 +29,22 @@
   .hms-stat-card:nth-child(1),
   .hms-stat-card:nth-child(2) { border-bottom: 1px solid var(--hms-border); }
   .hms-charts-grid { grid-template-columns: 1fr; }
-  .hms-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 0; }
+  .hms-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
 }
 
+/* Tablet Portrait (<= 960px) */
 @media (max-width: 960px) {
+  .hms-nav {
+    padding-top: env(safe-area-inset-top);
+  }
   .hms-hero-grid,
   .hms-spread,
   .hms-auth-shell {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 32px;
   }
   .hms-spread.reverse .hms-spread-media { order: 0; }
-  .hms-hero-media img { aspect-ratio: 4 / 3; }
+  .hms-hero-media img { aspect-ratio: 16 / 10; }
   .hms-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hms-index-item { padding: 20px 16px; }
   .hms-index-item:nth-child(2) { border-right: none; }
@@ -35,21 +58,79 @@
 
   .hms-nav-links,
   .hms-nav-actions { display: none; }
-  .hms-menu-toggle { display: inline-flex; }
+  .hms-menu-toggle {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+  }
 
-  .hms-sidebar { transform: translateX(-100%); }
-  .hms-sidebar.open { transform: translateX(0); box-shadow: var(--hms-shadow-lg); }
+  /* Slide-over dashboard drawer */
+  .hms-sidebar {
+    width: min(82vw, 290px);
+    transform: translateX(-100%);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .hms-sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--hms-shadow-lg);
+  }
   .hms-sidebar-close,
-  .hms-sidebar-toggle { display: inline-flex; }
+  .hms-sidebar-toggle {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
   .hms-main { margin-left: 0; }
+  .hms-sidebar-link {
+    min-height: 44px;
+    font-size: 14.5px;
+  }
 }
 
+/* Mobile Phones (<= 640px — 360px, 390px, 430px) */
 @media (max-width: 640px) {
-  .hms-container { padding: 0 20px; }
-  .hms-hero { padding: 40px 0 56px; }
+  .hms-container { padding: 0 18px; }
+
+  /* Above-the-fold balanced hero */
+  .hms-hero { padding: 32px 0 44px; }
+  .hms-hero h1 {
+    font-size: clamp(32px, 9.2vw, 44px);
+    line-height: 1.08;
+    margin-bottom: 16px;
+  }
+  .hms-hero-lead {
+    font-size: 15.5px;
+    margin-bottom: 24px;
+  }
+  .hms-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .hms-hero-actions .hms-btn { width: 100%; }
+  .hms-hero-actions .hms-link-underline { align-self: flex-start; padding: 6px 0; }
+  .hms-hero-media img { aspect-ratio: 16 / 11; }
+
   .hms-editorial,
   .hms-journey,
-  .hms-section { padding: 56px 0; }
+  .hms-section { padding: 48px 0; }
+
+  .hms-spread h2,
+  .hms-journey h2,
+  .hms-section-head h2 {
+    font-size: clamp(24px, 6.8vw, 30px);
+  }
+
+  .hms-spread-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  /* Single-column stacking */
   .hms-form-row,
   .hms-stats-grid,
   .hms-index-grid,
@@ -58,28 +139,125 @@
   .hms-footer-grid {
     grid-template-columns: 1fr;
   }
+
   .hms-stat-card {
     border-right: none;
     border-bottom: 1px solid var(--hms-border);
+    padding: 16px 18px;
   }
   .hms-stat-card:last-child { border-bottom: none; }
+  .hms-stat-value { font-size: 26px; }
+
   .hms-index-item {
     border-right: none;
     border-bottom: 1px solid var(--hms-border);
-    padding: 18px 0;
+    padding: 16px 0;
   }
   .hms-index-item:first-child { padding-left: 0; }
   .hms-index-item:last-child { border-bottom: none; }
-  .hms-topbar { padding: 0 18px; }
+
+  /* 16px font on inputs stops iOS Safari auto-zoom on focus */
+  .hms-input,
+  .hms-select,
+  .hms-textarea {
+    font-size: 16px;
+    min-height: 46px;
+    padding: 12px 14px;
+  }
+
+  /* Comfortable 44px+ touch targets */
+  .hms-btn { min-height: 44px; }
+  .hms-btn-sm { min-height: 40px; padding: 9px 13px; }
+  .hms-pw-toggle { min-width: 40px; min-height: 40px; right: 4px; }
+  .hms-mobile-menu a { min-height: 44px; display: flex; align-items: center; }
+
+  /* Dashboard topbar & content spacing */
+  .hms-topbar {
+    height: 64px;
+    padding: 0 14px;
+  }
+  .hms-topbar-title { font-size: 15px; }
   .hms-user-name { display: none; }
   .hms-user-chip { padding: 4px; }
-  .hms-content { padding: 20px 16px; }
+  .hms-content {
+    padding: 18px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .hms-page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .hms-page-header h1 { font-size: 22px; }
+  .hms-page-header .hms-btn { width: 100%; }
+
+  /* Search forms wrap neatly */
+  .hms-search-form {
+    max-width: 100%;
+    width: 100%;
+  }
+  .hms-search-form .hms-btn { flex-shrink: 0; }
+
+  /* Card padding */
   .hms-card-header,
   .hms-card-body,
   .hms-auth-body,
-  .hms-auth-aside { padding: 22px 18px; }
-  .hms-hero-actions { gap: 16px; }
-  .hms-search-form { max-width: 100%; }
-  .hms-portal-tabs { gap: 18px; }
-  .hms-stat-value { font-size: 26px; }
+  .hms-auth-aside {
+    padding: 20px 16px;
+  }
+  .hms-centered-page {
+    padding: 20px 14px calc(28px + env(safe-area-inset-bottom));
+    align-items: flex-start;
+  }
+
+  /* Scrollable portal tabs without wrapping awkwardly */
+  .hms-portal-tabs {
+    display: flex;
+    width: 100%;
+    gap: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+  .hms-portal-tabs::-webkit-scrollbar { display: none; }
+  .hms-portal-tab {
+    flex-shrink: 0;
+    min-height: 44px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  /* Responsive tables */
+  .hms-table {
+    font-size: 13px;
+    min-width: 580px;
+  }
+  .hms-table thead th,
+  .hms-table tbody td {
+    padding: 11px 12px;
+  }
+  .hms-table-wrap {
+    border-radius: var(--hms-radius);
+    background-image: linear-gradient(to right, rgba(255,255,255,0), rgba(16,42,53,0.03));
+  }
+
+  /* Compact Chart height on phones */
+  .hms-chart-box { height: 220px; }
+
+  /* Footer spacing with safe-area bottom */
+  .hms-footer {
+    padding: 44px 0 calc(24px + env(safe-area-inset-bottom));
+  }
+  .hms-footer-grid { gap: 28px; padding-bottom: 32px; }
+  .hms-footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+/* Very small phones (<= 380px) */
+@media (max-width: 380px) {
+  .hms-container { padding: 0 14px; }
+  .hms-brand { font-size: 12.5px; letter-spacing: 0.1em; }
+  .hms-hero h1 { font-size: 30px; }
+  .hms-search-form { flex-direction: column; align-items: stretch; }
+  .hms-search-form .hms-btn { width: 100%; }
 }
