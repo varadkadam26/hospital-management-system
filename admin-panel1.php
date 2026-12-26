@@ -156,9 +156,20 @@ require __DIR__ . '/include/layout_head.php';
         <h2 class="hms-topbar-title" id="hmsTopbarTitle">Admin Dashboard</h2>
       </div>
       <div class="hms-topbar-right">
-        <div class="hms-user-chip">
-          <span class="hms-avatar"><?php echo e(strtoupper(substr($adminUser, 0, 2))); ?></span>
-          <span class="hms-user-name"><?php echo e($adminUser); ?></span>
+        <div class="hms-profile-wrap">
+          <button type="button" class="hms-user-chip" data-profile-toggle aria-expanded="false" aria-haspopup="menu">
+            <span class="hms-avatar"><?php echo e(strtoupper(substr($adminUser, 0, 2))); ?></span>
+            <span class="hms-user-name"><?php echo e($adminUser); ?></span>
+          </button>
+          <div class="hms-profile-dropdown" role="menu">
+            <div class="hms-profile-dropdown-head">
+              <strong><?php echo e($adminUser); ?></strong>
+              <span>Administrator</span>
+            </div>
+            <button type="button" data-hms-goto="list-doc"><i data-lucide="stethoscope"></i> Doctors</button>
+            <button type="button" data-hms-goto="list-app"><i data-lucide="calendar-check"></i> Appointments</button>
+            <a href="logout1.php"><i data-lucide="log-out"></i> Sign Out</a>
+          </div>
         </div>
       </div>
     </header>

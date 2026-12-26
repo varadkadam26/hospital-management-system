@@ -1192,3 +1192,154 @@ p {
     clip-path: none !important;
   }
 }
+
+/* ── Editorial Serif Accent & Scroll Progress Hairline ─────────────────── */
+.hms-serif-accent {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--hms-teal);
+}
+
+.hms-scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 100%;
+  background: var(--hms-teal);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 130;
+}
+
+/* ── Sticky Editorial Storytelling Band (MotionSites-inspired) ─────────── */
+.hms-sticky-section {
+  padding: 96px 0;
+  background: var(--hms-white);
+  border-top: 1px solid var(--hms-border);
+  border-bottom: 1px solid var(--hms-border);
+}
+
+.hms-sticky-grid {
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 72px;
+  align-items: start;
+}
+
+.hms-sticky-aside {
+  position: sticky;
+  top: 112px;
+}
+
+.hms-sticky-aside h2 {
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.08;
+  margin-bottom: 18px;
+}
+
+.hms-chapters {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--hms-border-strong);
+}
+
+.hms-chapter {
+  padding: 36px 0;
+  border-bottom: 1px solid var(--hms-border);
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.hms-chapter-index {
+  font-family: var(--hms-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--hms-teal);
+  padding-top: 4px;
+}
+
+.hms-chapter h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.hms-chapter p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 520px;
+}
+
+/* ── Refined Confirmation Modal ────────────────────────────────────────── */
+.hms-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 31, 39, 0.52);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.hms-modal-backdrop.open {
+  display: flex;
+  animation: hmsPageFade 200ms var(--hms-ease) both;
+}
+
+.hms-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--hms-white);
+  border: 1px solid var(--hms-border);
+  border-radius: var(--hms-radius);
+  padding: 28px;
+  box-shadow: var(--hms-shadow-lg);
+  animation: hmsPanelIn 260ms var(--hms-ease-expo) both;
+}
+
+.hms-modal h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.hms-modal p {
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.hms-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .hms-sticky-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hms-sticky-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .hms-sticky-section {
+    padding: 56px 0;
+  }
+  .hms-chapter {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 24px 0;
+  }
+}

@@ -42,4 +42,5 @@ $__hmsActive = $activeNav ?? '';
     <a href="index.php#doctor-portal" data-jump-portal="doctor">Doctor Login</a>
     <a href="index.php#admin-portal" data-jump-portal="admin">Administration Login</a>
   </div>
+  <div class="hms-scroll-progress" id="hmsScrollProgress" aria-hidden="true"></div>
 </header>

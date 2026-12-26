@@ -24,7 +24,7 @@ $__hmsCssVer = static function (string $rel) use ($__hmsRoot): string {
   <link rel="shortcut icon" type="image/png" href="images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css?v=<?php echo $__hmsCssVer('assets/css/main.css'); ?>">
 <?php if ($__hmsDash): ?>
   <link rel="stylesheet" href="assets/css/dashboard.css?v=<?php echo $__hmsCssVer('assets/css/dashboard.css'); ?>">

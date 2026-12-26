@@ -223,9 +223,20 @@ require __DIR__ . '/include/layout_head.php';
         <h2 class="hms-topbar-title" id="hmsTopbarTitle">Patient Dashboard</h2>
       </div>
       <div class="hms-topbar-right">
-        <div class="hms-user-chip">
-          <span class="hms-avatar"><?php echo e($initials ?: 'P'); ?></span>
-          <span class="hms-user-name"><?php echo e($username); ?></span>
+        <div class="hms-profile-wrap">
+          <button type="button" class="hms-user-chip" data-profile-toggle aria-expanded="false" aria-haspopup="menu">
+            <span class="hms-avatar"><?php echo e($initials ?: 'P'); ?></span>
+            <span class="hms-user-name"><?php echo e($username); ?></span>
+          </button>
+          <div class="hms-profile-dropdown" role="menu">
+            <div class="hms-profile-dropdown-head">
+              <strong><?php echo e($username); ?></strong>
+              <span>Patient Account</span>
+            </div>
+            <button type="button" data-hms-goto="profile"><i data-lucide="user"></i> My Profile</button>
+            <button type="button" data-hms-goto="book"><i data-lucide="calendar-plus"></i> Book Appointment</button>
+            <a href="logout.php"><i data-lucide="log-out"></i> Sign Out</a>
+          </div>
         </div>
       </div>
     </header>
@@ -315,36 +326,25 @@ require __DIR__ . '/include/layout_head.php';
               <p>Book your first consultation to see it listed here.</p>
             </div>
           <?php else: ?>
-            <div class="hms-table-wrap">
-              <table class="hms-table">
-                <thead>
-                  <tr>
-                    <th>Doctor</th>
-                    <th>Fees</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php foreach (array_slice($appointments, 0, 5) as $row):
-                    $u = (int)$row['userStatus'];
-                    $d = (int)$row['doctorStatus'];
-                    if ($u === 1 && $d === 1) { $badge = 'hms-badge-success'; $label = 'Active'; }
-                    elseif ($u === 0) { $badge = 'hms-badge-warning'; $label = 'Cancelled by You'; }
-                    else { $badge = 'hms-badge-danger'; $label = 'Cancelled by Doctor'; }
-                  ?>
-                  <tr>
-                    <td><strong><?php echo e($row['doctor']); ?></strong></td>
-                    <td>Rs. <?php echo e($row['docFees']); ?></td>
-                    <td><?php echo e($row['appdate']); ?></td>
-                    <td><?php echo e($row['apptime']); ?></td>
-                    <td><span class="hms-badge <?php echo $badge; ?>"><?php echo $label; ?></span></td>
-                  </tr>
-                  <?php endforeach; ?>
-                </tbody>
-              </table>
-            </div>
+            <ul class="hms-timeline">
+              <?php foreach (array_slice($appointments, 0, 5) as $row):
+                $u = (int)$row['userStatus'];
+                $d = (int)$row['doctorStatus'];
+                $isCancelled = !($u === 1 && $d === 1);
+                if ($u === 1 && $d === 1) { $badge = 'hms-badge-success'; $label = 'Active'; }
+                elseif ($u === 0) { $badge = 'hms-badge-warning'; $label = 'Cancelled by You'; }
+                else { $badge = 'hms-badge-danger'; $label = 'Cancelled by Doctor'; }
+              ?>
+              <li class="hms-timeline-item <?php echo $isCancelled ? 'cancelled' : ''; ?>">
+                <div class="hms-timeline-date"><?php echo e($row['appdate']); ?><span><?php echo e($row['apptime']); ?></span></div>
+                <div class="hms-timeline-body">
+                  <strong>Dr. <?php echo e($row['doctor']); ?></strong>
+                  <span>Consultation fee: Rs. <?php echo e($row['docFees']); ?></span>
+                </div>
+                <div><span class="hms-badge <?php echo $badge; ?>"><?php echo $label; ?></span></div>
+              </li>
+              <?php endforeach; ?>
+            </ul>
           <?php endif; ?>
         </div>
       </section>
@@ -465,7 +465,8 @@ require __DIR__ . '/include/layout_head.php';
                       <?php if ($u === 1 && $d === 1): ?>
                         <a href="admin-panel.php?ID=<?php echo (int)$row['ID']; ?>&cancel=update"
                            class="hms-btn hms-btn-danger hms-btn-sm"
-                           onclick="return confirm('Are you sure you want to cancel this appointment?');">
+                           data-hms-confirm-title="Cancel appointment"
+                           data-hms-confirm="Are you sure you want to cancel your appointment with Dr. <?php echo e($row['doctor']); ?>?">
                           <i data-lucide="x"></i>
                           Cancel
                         </a>

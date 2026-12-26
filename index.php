@@ -28,7 +28,7 @@ require __DIR__ . '/include/navbar.php';
         <span class="hms-kicker">Global Hospitals Platform</span>
         <h1>
           <span class="hms-hero-line"><span>Healthcare,</span></span>
-          <span class="hms-hero-line"><span>thoughtfully connected.</span></span>
+          <span class="hms-hero-line"><span><em class="hms-serif-accent">thoughtfully</em> connected.</span></span>
         </h1>
         <p class="hms-hero-lead">
           One connected platform for patients, doctors and healthcare teams to manage care with clarity and confidence.
@@ -125,6 +125,52 @@ require __DIR__ . '/include/navbar.php';
         <div class="hms-spread-media" data-reveal-clip>
           <img src="img/photo/4.jpg" alt="Clinical monitoring equipment in a modern care environment" loading="lazy">
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Editorial Storytelling — Platform Architecture -->
+  <section class="hms-sticky-section" aria-label="Platform capabilities">
+    <div class="hms-container hms-sticky-grid">
+      <div class="hms-sticky-aside" data-reveal>
+        <span class="hms-kicker">Built for Care Teams</span>
+        <h2>One quiet system across <em class="hms-serif-accent">every role.</em></h2>
+        <p style="margin-bottom:24px;">Instead of disconnected tools, each department works inside a calm, role-specific workspace backed by the same live clinical records.</p>
+        <a href="services.html" class="hms-link-underline">
+          Explore departments
+          <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="hms-chapters">
+        <article class="hms-chapter" data-reveal>
+          <span class="hms-chapter-index">01</span>
+          <div>
+            <h3>Patient Management</h3>
+            <p>Account registration, contact details, appointment history, and consultation summaries kept private behind authenticated role-based sessions.</p>
+          </div>
+        </article>
+        <article class="hms-chapter" data-reveal data-delay="60">
+          <span class="hms-chapter-index">02</span>
+          <div>
+            <h3>Appointment Scheduling</h3>
+            <p>Filter physicians by specialization, preview consultancy fees automatically, prevent double-booked time slots, and cancel cleanly when plans change.</p>
+          </div>
+        </article>
+        <article class="hms-chapter" data-reveal data-delay="120">
+          <span class="hms-chapter-index">03</span>
+          <div>
+            <h3>Doctor Workspace</h3>
+            <p>Review assigned appointments, search patients by contact number, record diagnoses and allergies, and notify patients on cancellation via optional SMTP.</p>
+          </div>
+        </article>
+        <article class="hms-chapter" data-reveal data-delay="180">
+          <span class="hms-chapter-index">04</span>
+          <div>
+            <h3>Hospital Administration</h3>
+            <p>Oversee active appointments, physician accounts, patient directories, prescription logs, contact inquiries, and live operational charts powered by real records.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>

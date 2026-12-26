@@ -124,9 +124,20 @@ require __DIR__ . '/include/layout_head.php';
         <h2 class="hms-topbar-title" id="hmsTopbarTitle">Doctor Dashboard</h2>
       </div>
       <div class="hms-topbar-right">
-        <div class="hms-user-chip">
-          <span class="hms-avatar"><?php echo e(strtoupper(substr($doctor, 0, 2))); ?></span>
-          <span class="hms-user-name">Dr. <?php echo e($doctor); ?></span>
+        <div class="hms-profile-wrap">
+          <button type="button" class="hms-user-chip" data-profile-toggle aria-expanded="false" aria-haspopup="menu">
+            <span class="hms-avatar"><?php echo e(strtoupper(substr($doctor, 0, 2))); ?></span>
+            <span class="hms-user-name">Dr. <?php echo e($doctor); ?></span>
+          </button>
+          <div class="hms-profile-dropdown" role="menu">
+            <div class="hms-profile-dropdown-head">
+              <strong>Dr. <?php echo e($doctor); ?></strong>
+              <span>Doctor Account</span>
+            </div>
+            <button type="button" data-hms-goto="profile"><i data-lucide="user"></i> My Profile</button>
+            <button type="button" data-hms-goto="appointments"><i data-lucide="calendar-check"></i> Appointments</button>
+            <a href="logout1.php"><i data-lucide="log-out"></i> Sign Out</a>
+          </div>
         </div>
       </div>
     </header>
@@ -201,45 +212,34 @@ require __DIR__ . '/include/layout_head.php';
               <p>Patient appointments scheduled with you will appear here.</p>
             </div>
           <?php else: ?>
-            <div class="hms-table-wrap">
-              <table class="hms-table">
-                <thead>
-                  <tr>
-                    <th>Patient</th>
-                    <th>Contact</th>
-                    <th>Date &amp; Time</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php foreach (array_slice($appointments, 0, 6) as $row):
-                    $u = (int)$row['userStatus'];
-                    $d = (int)$row['doctorStatus'];
-                    if ($u === 1 && $d === 1) { $badge = 'hms-badge-success'; $label = 'Active'; }
-                    elseif ($u === 0) { $badge = 'hms-badge-warning'; $label = 'Cancelled by Patient'; }
-                    else { $badge = 'hms-badge-danger'; $label = 'Cancelled by You'; }
-                  ?>
-                  <tr>
-                    <td><strong><?php echo e($row['fname'] . ' ' . $row['lname']); ?></strong><br><span style="font-size:12px;color:var(--hms-text-muted);">ID #<?php echo (int)$row['pid']; ?> · <?php echo e($row['gender']); ?></span></td>
-                    <td><?php echo e($row['contact']); ?></td>
-                    <td><?php echo e($row['appdate']); ?><br><span style="font-size:12px;color:var(--hms-text-muted);"><?php echo e($row['apptime']); ?></span></td>
-                    <td><span class="hms-badge <?php echo $badge; ?>"><?php echo $label; ?></span></td>
-                    <td>
-                      <?php if ($u === 1 && $d === 1): ?>
-                        <div class="hms-td-actions">
-                          <a href="prescribe.php?pid=<?php echo (int)$row['pid']; ?>&ID=<?php echo (int)$row['ID']; ?>&fname=<?php echo urlencode($row['fname']); ?>&lname=<?php echo urlencode($row['lname']); ?>&appdate=<?php echo urlencode($row['appdate']); ?>&apptime=<?php echo urlencode($row['apptime']); ?>" class="hms-btn hms-btn-secondary hms-btn-sm">Prescribe</a>
-                          <a href="doctor-panel.php?ID=<?php echo (int)$row['ID']; ?>&cancel=update" class="hms-btn hms-btn-danger hms-btn-sm" onclick="return confirm('Are you sure you want to cancel this appointment?');">Cancel</a>
-                        </div>
-                      <?php else: ?>
-                        <span class="hms-badge hms-badge-neutral">Closed</span>
-                      <?php endif; ?>
-                    </td>
-                  </tr>
-                  <?php endforeach; ?>
-                </tbody>
-              </table>
-            </div>
+            <ul class="hms-timeline">
+              <?php foreach (array_slice($appointments, 0, 6) as $row):
+                $u = (int)$row['userStatus'];
+                $d = (int)$row['doctorStatus'];
+                $isCancelled = !($u === 1 && $d === 1);
+                if ($u === 1 && $d === 1) { $badge = 'hms-badge-success'; $label = 'Active'; }
+                elseif ($u === 0) { $badge = 'hms-badge-warning'; $label = 'Cancelled by Patient'; }
+                else { $badge = 'hms-badge-danger'; $label = 'Cancelled by You'; }
+              ?>
+              <li class="hms-timeline-item <?php echo $isCancelled ? 'cancelled' : ''; ?>">
+                <div class="hms-timeline-date"><?php echo e($row['appdate']); ?><span><?php echo e($row['apptime']); ?></span></div>
+                <div class="hms-timeline-body">
+                  <strong><?php echo e($row['fname'] . ' ' . $row['lname']); ?></strong>
+                  <span>Patient #<?php echo (int)$row['pid']; ?> · <?php echo e($row['gender']); ?> · <?php echo e($row['contact']); ?></span>
+                </div>
+                <div>
+                  <?php if (!$isCancelled): ?>
+                    <div class="hms-td-actions">
+                      <a href="prescribe.php?pid=<?php echo (int)$row['pid']; ?>&ID=<?php echo (int)$row['ID']; ?>&fname=<?php echo urlencode($row['fname']); ?>&lname=<?php echo urlencode($row['lname']); ?>&appdate=<?php echo urlencode($row['appdate']); ?>&apptime=<?php echo urlencode($row['apptime']); ?>" class="hms-btn hms-btn-secondary hms-btn-sm">Prescribe</a>
+                      <a href="doctor-panel.php?ID=<?php echo (int)$row['ID']; ?>&cancel=update" class="hms-btn hms-btn-danger hms-btn-sm" data-hms-confirm-title="Cancel appointment" data-hms-confirm="Cancel this appointment for <?php echo e($row['fname'] . ' ' . $row['lname']); ?>?">Cancel</a>
+                    </div>
+                  <?php else: ?>
+                    <span class="hms-badge <?php echo $badge; ?>"><?php echo $label; ?></span>
+                  <?php endif; ?>
+                </div>
+              </li>
+              <?php endforeach; ?>
+            </ul>
           <?php endif; ?>
         </div>
       </section>

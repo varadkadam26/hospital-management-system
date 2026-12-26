@@ -165,3 +165,98 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () { toast.remove(); }, 3400);
   };
 });
+
+/* ── Scroll Progress Hairline, Profile Dropdown & Confirmation Modal ───── */
+document.addEventListener('DOMContentLoaded', function () {
+  var progressBar = document.getElementById('hmsScrollProgress');
+  if (progressBar) {
+    var pTicking = false;
+    window.addEventListener('scroll', function () {
+      if (pTicking) return;
+      pTicking = true;
+      window.requestAnimationFrame(function () {
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var ratio = docH > 0 ? Math.min(Math.max(window.scrollY / docH, 0), 1) : 0;
+        progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        pTicking = false;
+      });
+    }, { passive: true });
+  }
+
+  // Profile dropdown toggle
+  document.querySelectorAll('[data-profile-toggle]').forEach(function (btn) {
+    var wrap = btn.closest('.hms-profile-wrap');
+    var menu = wrap ? wrap.querySelector('.hms-profile-dropdown') : null;
+    if (!menu) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function () {
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  // Reusable healthcare confirmation modal
+  var ensureModal = function () {
+    var backdrop = document.getElementById('hmsConfirmBackdrop');
+    if (backdrop) return backdrop;
+    backdrop = document.createElement('div');
+    backdrop.id = 'hmsConfirmBackdrop';
+    backdrop.className = 'hms-modal-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML =
+      '<div class="hms-modal">' +
+        '<h3 id="hmsConfirmTitle">Confirm action</h3>' +
+        '<p id="hmsConfirmBody">Are you sure you want to continue?</p>' +
+        '<div class="hms-modal-actions">' +
+          '<button type="button" class="hms-btn hms-btn-outline hms-btn-sm" id="hmsConfirmCancel">Keep</button>' +
+          '<button type="button" class="hms-btn hms-btn-danger hms-btn-sm" id="hmsConfirmOk">Confirm</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(backdrop);
+    return backdrop;
+  };
+
+  window.hmsConfirm = function (message, onConfirm, title) {
+    var backdrop = ensureModal();
+    var titleEl = backdrop.querySelector('#hmsConfirmTitle');
+    var bodyEl = backdrop.querySelector('#hmsConfirmBody');
+    var cancelBtn = backdrop.querySelector('#hmsConfirmCancel');
+    var okBtn = backdrop.querySelector('#hmsConfirmOk');
+    titleEl.textContent = title || 'Please confirm';
+    bodyEl.textContent = message;
+    backdrop.classList.add('open');
+
+    var close = function () {
+      backdrop.classList.remove('open');
+      cancelBtn.onclick = null;
+      okBtn.onclick = null;
+    };
+    cancelBtn.onclick = close;
+    backdrop.onclick = function (e) { if (e.target === backdrop) close(); };
+    okBtn.onclick = function () { close(); onConfirm(); };
+  };
+
+  // Intercept links marked with data-hms-confirm
+  document.querySelectorAll('a[data-hms-confirm]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var href = link.getAttribute('href');
+      window.hmsConfirm(
+        link.getAttribute('data-hms-confirm'),
+        function () { window.location.href = href; },
+        link.getAttribute('data-hms-confirm-title') || 'Confirm action'
+      );
+    });
+  });
+});
